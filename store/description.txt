@@ -29,7 +29,7 @@ NOTEPAD
 • Line numbers, word wrap, font size, configurable Tab width
 • Status bar with line, column, length and save state
 • List of all notes with filter: open or delete
-• Right-click a tab to download or delete the note
+• Right-click a tab to rename, download or delete the note
 • Each browser tab keeps its own set of open notes; edits to the same note sync between them
 
 TRACKER
@@ -68,6 +68,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• Notes: a named note closes without asking for its name again; Rename in the tab menu
 • Navigation bar at the bottom instead of the sidebar, made for phones too; Settings with the start screen and the theme
 • Tasks: Clone, to split a task and finish one part
 • Shorter names: Action, Note, Track, Task

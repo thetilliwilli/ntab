@@ -164,11 +164,12 @@ order of lists and settings come first) and prints what it did. After the update
 - Double-click the free space of the tab bar to create a note (`new1`, `new2`…). `[+]` lists every note
   (filter, open, delete). With no tabs open the page shows the same list in place of the editor.
 - A note's name is any string (`todo`, `todo.md`, `log.txt`); it only matters when the note is downloaded.
-  Double-click a tab to rename. Drag tabs to reorder. Middle-click or `×` closes. Right-click → **Download**
+  Double-click a tab (or right-click → **Rename**) to rename. Drag tabs to reorder. Middle-click or `×` closes. Right-click → **Download**
   saves the note as a file named exactly like the note; **Delete note** deletes it at once, without asking.
 - Closing a tab:
-  - not edited since it was opened, or empty — it just closes;
-  - edited — a panel asks for the name (first line / current name / anything typed);
+  - not edited since it was opened, empty, or already named (saved under a name once, renamed, opened from the
+    list) — it just closes;
+  - a new note made here, edited and not named yet — a panel asks for the name (first line / current name / anything typed);
   - a new note made here that is still empty — it is deleted.
 - Saving: a note is written 300 ms after you stop typing, at least every 2 s while you keep typing, and at once
   when the page is hidden or closed.

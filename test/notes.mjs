@@ -60,7 +60,7 @@ const dl = fs.mkdtempSync(path.join(os.tmpdir(), "ntab-dl-"));
 await P.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dl });
 const nameless = (await notes(P)).find((n) => n.name === "new1");
 await P.ev(`document.querySelectorAll('#tabs .tab')[0].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 50, clientY: 50 }))`);
-await P.ev(`document.querySelector('.ctx-menu .ctx-item').click()`);
+await P.ev(`[...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => b.textContent === 'Download').click()`);
 await sleep(800);
 ok("downloaded as “new1” (no extension added)", fs.readdirSync(dl).join() === "new1" && fs.readFileSync(path.join(dl, "new1"), "utf8") === nameless.text, fs.readdirSync(dl).join());
 
@@ -96,18 +96,51 @@ await P.ev(`[...document.querySelectorAll('#files-list .file-row')].find((r) => 
 await sleep(300);
 ok("opened from the list", JSON.stringify(await tabs(P)) === '["plan.md","Shopping list"]');
 
+// a named note (saved under a name, or renamed) closes without the panel, edited or not
+await P.type(" x");
+await sleep(500);
+await P.ev(`document.querySelector('#tabs .tab.active .tab-x').click()`);
+await sleep(400);
+ok("named note: edited, closes without the panel", (await P.ev(`document.getElementById('close-panel').hidden`)) && JSON.stringify(await tabs(P)) === '["plan.md"]' && (await byName(P, "Shopping list"))?.text.includes(" x"));
+await P.ev(`document.getElementById('tab-add').click()`);
+await sleep(300);
+await P.ev(`[...document.querySelectorAll('#files-list .file-row')].find((r) => r.textContent.includes('Shopping')).click()`);
+await sleep(300);
+
+// rename from the tab menu
+await P.ev(`document.querySelectorAll('#tabs .tab')[0].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 50, clientY: 50 }))`);
+await P.ev(`[...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => b.textContent === 'Rename').click()`);
+await sleep(100);
+await P.ev(`(() => { const i = document.querySelector('.tab-rename'); i.value = 'plan.txt'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); })()`);
+await sleep(300);
+ok("renamed from the menu", JSON.stringify(await tabs(P)) === '["plan.txt","Shopping list"]' && !!(await byName(P, "plan.txt")));
+
+// a new note renamed by hand is named: edited, it closes without the panel
+await P.ev(`document.getElementById('tabs').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
+await sleep(300);
+await P.type("draft");
+await P.ev(`document.querySelector('#tabs .tab.active .tab-name').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
+await P.ev(`(() => { const i = document.querySelector('.tab-rename'); i.value = 'draft.md'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); })()`);
+await sleep(300);
+await P.ev(`document.getElementById('text').focus()`);
+await P.type(" more");
+await sleep(500);
+await P.ev(`document.querySelector('#tabs .tab.active .tab-x').click()`);
+await sleep(400);
+ok("renamed new note closes without the panel", (await P.ev(`document.getElementById('close-panel').hidden`)) && (await byName(P, "draft.md"))?.text.includes("more") && JSON.stringify(await tabs(P)) === '["plan.txt","Shopping list"]', JSON.stringify(await tabs(P)));
+
 // reload: back at home, the tabs come back when Notes is opened
 await P.send("Page.reload");
 await sleep(1000);
 ok("reload starts at home, no route", (await P.ev(`!document.getElementById('home').hidden && location.hash === ''`)));
 await openApp(P, "notes");
-ok("session restored after reload", JSON.stringify(await tabs(P)) === '["plan.md","Shopping list"]');
+ok("session restored after reload", JSON.stringify(await tabs(P)) === '["plan.txt","Shopping list"]');
 
 // typing and closing the browser tab at once: the text still lands
 await P.type("!");
 await closeTab(P);
 await sleep(800);
-ok("text typed right before closing the tab is saved", (await byName(Q, "Shopping list"))?.text.includes("!"), JSON.stringify((await byName(Q, "Shopping list"))?.text));
+ok("text typed right before closing the tab is saved", (await byName(Q, "Shopping list"))?.text.startsWith("!"), JSON.stringify((await byName(Q, "Shopping list"))?.text));
 
 console.log("errors:", P.errors, Q.errors);
 await Q.close();

@@ -8,9 +8,18 @@ let renaming = false;
 let shown = null; // tab order the strip was built for; saves only flip classes, they don't rebuild it
 let shownActive = null;
 
-/* right-click menu on a tab: download the note as a file named after it, delete it (picking it is the confirmation) */
+/* right-click menu on a tab: rename, download the note as a file named after it, delete it (picking it is the
+   confirmation) */
 function openMenu(e, id) {
   showMenu(e, [
+    {
+      label: "Rename",
+      run() {
+        const tab = [...box.children].find((t) => t.dataset.id === id);
+        const label = tab?.querySelector(".tab-name");
+        if (label) startRename(tab, label, id);
+      },
+    },
     {
       label: "Download",
       run() {

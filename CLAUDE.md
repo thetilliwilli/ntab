@@ -125,12 +125,14 @@ save/session model, and `shell/apps.js` for the app contract.
   ("Allow access to <site>") after a failed request; never `host_permissions` (install warning, review). Unknown kinds or
   apps are hidden and kept. Uploaded icons are 128×128 PNG data URLs in the action's `icon`; the editor's "Embed icons" stores the cached
   favicons the same way (so a backup carries them to the web version), "Reset icons" drops all, ↺ on a row drops one; all in the draft (Save).
-- Tab right-click menu: "Download" and "Delete note"; delete removes note + tab immediately, no confirmation
+- Tab right-click menu: "Rename", "Download" and "Delete note"; delete removes note + tab immediately, no confirmation
   (choosing it is the confirmation). The × in the `[+]` note list keeps its `confirm()` (small target, easy to
   misclick). Deletion is permanent; a trash was offered and not requested.
 - Note names: any string, the field is `name` (a "virtual file name"); duplicates are allowed.
-- Closing a tab: untouched or empty → just closes; edited → close panel asks for a name; an empty note created
-  here (`created` flag) is deleted. Notes opened from the list are never deleted by closing.
+- Closing a tab: untouched, empty or already named → just closes; only a new note made here (`created` flag), edited
+  and not named yet, gets the close panel asking for a name (the user: a named note is never asked again; a rename
+  — double-click or the tab menu's "Rename" — clears `created`); an empty `created` note is deleted. Notes opened
+  from the list are never deleted by closing.
 
 ## Code notes
 

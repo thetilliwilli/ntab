@@ -40,7 +40,8 @@ const record = (n) => ({ id: n.id, name: n.name, text: n.text, createdAt: n.crea
 
 function makeNote(rec) {
   // edited: changed since the tab was opened; untouched tabs close without asking for a name
-  // created: made here as a new note; only such a note is deleted when closed empty
+  // created: made here as a new note and not named yet; only such a note asks for a name when closed edited and
+  //          is deleted when closed empty (a rename names it: it never asks again)
   return { ...rec, dirty: false, edited: false, created: false, saving: false, closed: false, error: null, timer: 0, due: 0, chain: Promise.resolve() };
 }
 
@@ -149,6 +150,10 @@ function detach(id) {
 export async function rename(id, wanted) {
   const n = notes.get(id);
   const name = wanted.trim();
+  if (n?.created) {
+    n.created = false; // named now (even if the name stays): closing it never asks for a name again
+    saveSession();
+  }
   if (!n || !name || name === n.name) return;
   n.name = name;
   n.dirty = true;

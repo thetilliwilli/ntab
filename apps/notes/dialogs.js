@@ -129,9 +129,9 @@ export function askClose(id) {
   const n = notes.getNote(id);
   if (!n) return;
   const empty = !n.text.trim();
-  if (empty || !n.edited) {
+  if (empty || !n.edited || !n.created) {
     if (target === id) hidePanel();
-    // empty new note: delete it; unchanged since opened, or emptied: just close the tab
+    // empty new note: delete it; unchanged since opened, emptied or already named: just close the tab
     return notes.close(id, empty && n.created).catch((e) => notes.report(e.message));
   }
   target = id;
