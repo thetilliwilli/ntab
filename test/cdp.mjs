@@ -42,7 +42,8 @@ export async function connect(wsUrl) {
     click: async (x, y, button = "left") => {
       for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button, clickCount: 1 });
     },
-    shot: async (file) => (await import("node:fs")).writeFileSync(file, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64")),
+    // a background tab never paints: the screenshot would wait forever
+    shot: async (file) => (await send("Page.bringToFront"), (await import("node:fs")).writeFileSync(file, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"))),
   };
 }
 

@@ -109,7 +109,7 @@ function renderLog() {
   $("tr-next").disabled = day >= startOfDay(now);
   const list = $("tr-log");
   list.textContent = "";
-  const entries = model.dayEntries(day).sort((a, b) => b.at - a.at);
+  const entries = model.dayEntries(day, now).sort((a, b) => b.at - a.at);
   if (!entries.length) return list.append(el("div", "empty", "nothing logged"));
   // activity bars are as long as their duration, the longest one shown fills the column
   const longest = Math.max(1, ...entries.map((e) => (e.endAt === undefined ? 0 : (e.endAt ?? now) - e.at)));
@@ -117,7 +117,8 @@ function renderLog() {
 }
 
 /* start | duration (activities: a bar as long as it is, growing while it runs) | icon | name | ×; the same on
-   every screen size. a click anywhere but × opens the time editor (start and finish) */
+   every screen size. a click anywhere but × opens the time editor (start and finish). an activity that started on
+   an earlier day shows that day (MM-DD, muted) as its start, its whole duration, and sorts last (by its start) */
 function logRow(e, longest, now) {
   const type = model.typeById(e.typeId);
   const live = e.endAt === null;
@@ -150,7 +151,10 @@ function logRow(e, longest, now) {
   const archived = type?.archivedAt != null;
   const what = el("span", `tr-what${type && !archived ? "" : " gone"}`, type?.name ?? "unknown type");
   if (archived) what.title = "archived type";
-  row.append(el("span", "tr-start", hm(e.at)), len, el("span", "tr-emoji", type?.icon ?? "•"), what, del);
+  const earlier = e.at < day;
+  const start = el("span", `tr-start${earlier ? " earlier" : ""}`, earlier ? ymd(e.at).slice(5) : hm(e.at));
+  if (earlier) start.title = `started ${ymd(e.at)} ${hm(e.at)}`;
+  row.append(start, len, el("span", "tr-emoji", type?.icon ?? "•"), what, del);
   return row;
 }
 

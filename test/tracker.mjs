@@ -232,6 +232,34 @@ await P.ev(`document.getElementById('tr-toast-undo').click()`);
 await sleep(400);
 ok("delete all: undo restores them", (await entries(P)).length === logged);
 
+// an activity over several days shows on each of them: its start day (time), the next days (start date, muted)
+{
+  const sleepType = (await typesOf(P)).find((t) => t.kind === "activity");
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const D = 864e5, t0 = day0.getTime();
+  const long = { id: crypto.randomUUID(), typeId: sleepType.id, at: t0 - 2 * D + 22 * 36e5, endAt: t0 + 3 * 36e5 }; // 2 days ago 22:00 -> today 03:00
+  const edge = { id: crypto.randomUUID(), typeId: sleepType.id, at: t0 - D + 20 * 36e5, endAt: t0 }; // yesterday 20:00 -> midnight: not today
+  await P.ev(`import('/shared/db.js').then((db) => db.put('trackerEntries', [${JSON.stringify(long)}, ${JSON.stringify(edge)}]))`);
+  await sleep(500);
+  const rowOf = (id) => `document.querySelector('.tr-row[data-id="${id}"]')`;
+  const startOf = (id) => q(P, `${rowOf(id)}?.querySelector('.tr-start').textContent ?? null`);
+  const mmdd = (t) => String(new Date(t).getMonth() + 1).padStart(2, "0") + "-" + String(new Date(t).getDate()).padStart(2, "0");
+  ok("multi-day: today shows it with its start date, last (oldest start)", (await startOf(long.id)) === mmdd(long.at) && (await q(P, `${rowOf(long.id)}.querySelector('.tr-start').classList.contains('earlier') && document.querySelector('#tr-log .tr-row:last-child').dataset.id === ${JSON.stringify(long.id)}`)));
+  ok("multi-day: whole duration", (await q(P, `${rowOf(long.id)}.children[1].textContent`)) === "29h 00m");
+  ok("multi-day: one that ended at midnight isn't today", (await q(P, `!${rowOf(edge.id)}`)));
+  await P.ev(`document.getElementById('tr-prev').click()`);
+  await sleep(200);
+  ok("multi-day: yesterday shows both", (await startOf(long.id)) === mmdd(long.at) && (await startOf(edge.id)) === "20:00");
+  await P.ev(`document.getElementById('tr-prev').click()`);
+  await sleep(200);
+  ok("multi-day: its start day shows its time", (await startOf(long.id)) === "22:00" && !(await q(P, `${rowOf(long.id)}.querySelector('.tr-start').classList.contains('earlier')`)));
+  await P.ev(`document.getElementById('tr-today').click()`);
+  await sleep(200);
+  if (SHOTS) await P.shot(`${SHOTS}/tracker-multiday.png`);
+  await P.ev(`import('/shared/db.js').then((db) => Promise.all([db.remove('trackerEntries', ${JSON.stringify(long.id)}), db.remove('trackerEntries', ${JSON.stringify(edge.id)})]))`);
+  await sleep(300);
+}
+
 // a phone: the log rows fit the screen
 await P.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 760, deviceScaleFactor: 1, mobile: true });
 await sleep(300);

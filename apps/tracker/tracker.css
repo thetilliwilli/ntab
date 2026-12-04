@@ -68,6 +68,7 @@
 .tr-row:last-child { border-bottom: 0; }
 .tr-row:hover { background: var(--hover); }
 .tr-start { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tr-start.earlier { color: var(--muted); } /* an activity carried over from an earlier day: its start date */
 /* the duration: a bar as long as it is (the longest of the day fills the cell) */
 .tr-len { position: relative; display: flex; align-items: center; height: 1.6em; }
 .tr-len i { position: absolute; inset: 0 auto 0 0; min-width: 2px; background: var(--accent); opacity: 0.25; }

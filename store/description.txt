@@ -37,7 +37,7 @@ TRACKER
 • Your own event types with an emoji
 • Activities with a start and a finish: tap the tile to start, tap it again to finish; a running tile is lit with a live timer
 • Today's count and last time on every tile
-• Day log: start, duration, name in one row on every screen; tap a row to fix its start and finish (always YYYY-MM-DD and 24-hour time); delete, undo
+• Day log: start, duration, name in one row on every screen; tap a row to fix its start and finish (always YYYY-MM-DD and 24-hour time); delete, undo; an activity that runs past midnight shows on every day it covers
 • Clear the whole log in one go, your event types stay
 
 TASK BOARD
@@ -68,6 +68,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• Tracker: an activity that runs over several days shows in the log of each of them
 • Notes: a named note closes without asking for its name again; Rename in the tab menu
 • Navigation bar at the bottom instead of the sidebar, made for phones too; Settings with the start screen and the theme
 • Tasks: Clone, to split a task and finish one part

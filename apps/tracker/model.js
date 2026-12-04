@@ -52,8 +52,12 @@ export function todayStat(typeId) {
   return { count, last };
 }
 
-/* entries that started on the day that begins at `day` */
-export const dayEntries = (day) => entries.filter((e) => e.at >= day && e.at < day + 864e5);
+/* entries of the day that begins at `day`: those that started on it, and activities that started earlier and ran
+   into it (still running, or finished after its midnight): a long activity shows on every day it covers */
+export function dayEntries(day, now = Date.now()) {
+  const end = day + 864e5;
+  return entries.filter((e) => e.at < end && (e.at >= day || (e.endAt !== undefined && (e.endAt ?? now) > day)));
+}
 
 /* ---------- changes ---------- */
 
