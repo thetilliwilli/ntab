@@ -92,6 +92,14 @@
 .tile-add { background: transparent; border: 1px dashed var(--border-strong); color: var(--muted); font-family: inherit; cursor: pointer; }
 .tile-add .ico { background: none; color: var(--accent); font-size: 48px; font-weight: 300; }
 .tile-add:hover { border-style: solid; color: var(--fg); }
+/* dragging a tile to another place: a ghost under the pointer, a bar in the gap where it goes */
+.tile { position: relative; -webkit-touch-callout: none; user-select: none; }
+.tile.dragging { opacity: 0.3; }
+.tile-ghost { position: fixed; z-index: 100; margin: 0; pointer-events: none; opacity: 0.9; border-color: var(--accent); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+.tile.drop-before::before, .tile.drop-after::after { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.tile.drop-before::before { left: -12px; }
+.tile.drop-after::after { right: -12px; }
+body.tile-dragging, body.tile-dragging * { cursor: grabbing !important; }
 
 /* ---------- backup reminder (home) and the settings screen ---------- */
 
@@ -262,6 +270,8 @@
 /* phones */
 @media (max-width: 600px) {
   .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 10px 24px; }
+  .tile.drop-before::before { left: -6px; }
+  .tile.drop-after::after { right: -6px; }
   .tile { gap: 8px; }
   .tile .ico { --s: 40px; }
   .backup-bar { width: calc(100% - 20px); margin: 10px auto 0; flex-wrap: wrap; }

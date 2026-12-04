@@ -12,7 +12,7 @@ HOME SCREEN
 • Every new tab starts on your start screen, Action (your tiles) by default, so your notes never pop up on screen by themselves (handy when sharing your screen)
 • Site icons from Chrome's own cache, or upload your own
 • Embed all site icons in your data with one click, so a backup carries them
-• Right-click a tile to edit or delete it
+• Right-click a tile to edit or delete it; drag tiles to reorder them
 • Edit the whole list in a simple form or as raw JSON
 
 REQUEST TILES
@@ -85,6 +85,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• Drag tiles on the home screen to reorder them
 • The task board is called Kanban
 • Calendar: spread your tasks over the days of a month by drag and drop
 • Routine: your week as blocks of time, now / next, notifications, kept or missed from the tracker

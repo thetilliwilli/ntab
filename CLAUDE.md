@@ -150,7 +150,9 @@ save/session model, and `shell/apps.js` for the app contract.
   (HTML or text) is on the default "render" tab, the response itself on "raw". It runs only in the sandboxed frame
   `shell/render.html` (MV3 forbids eval elsewhere); its messages are data, never trusted. Future features are new kinds. One list in `rank` order drives home, no
   groups. The "+ Add" tile (last) opens the action form (`#add`) for any kind, not the full editor (Edit); the
-  editor's ⚙ opens the same form for a row. Right-click a tile: Edit (the form), Delete (no confirmation, like notes).
+  editor's ⚙ opens the same form for a row. Right-click a tile: Edit (the form), Delete (no confirmation, like notes). Tiles are
+  dragged to another place right on home (the mouse: press and move; a finger: hold 400 ms, then move; a quick swipe
+  scrolls; the long press shows no menu): the moved action gets a rank between its neighbours, one record written.
 - Privacy of tiles: a site opened from a tile gets no opener and no referrer (`<meta name="referrer" content="no-referrer">`
   in newtab.html, index.html and render.html, `rel="noopener noreferrer"` on links); `test/extension.mjs` and
   `test/web.mjs` check it.

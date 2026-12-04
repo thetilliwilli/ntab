@@ -266,7 +266,8 @@ One list drives the home tiles, in its order. The dashed **+ Add** tile at the e
 opens the action form for a new action of any kind (URL, name — defaults to the host or app name —, icon upload,
 new tab or the request's method, headers as `Name: value` lines and body); it is added at the end of the list.
 In the editor, ⚙ (or the method button) on a row opens the same form for that row. Right-click a tile → **Edit**
-(the same form) or **Delete** (at once, without asking). In the editor, **Embed icons** stores every
+(the same form) or **Delete** (at once, without asking). Drag a tile to another place to reorder them (the mouse:
+press and move; a finger: hold it a moment, then move). In the editor, **Embed icons** stores every
 favicon the browser has cached for your sites in the actions (so a backup carries them, e.g. to the web version,
 which has no favicon cache), **Reset icons** sets every action back to its automatic icon, ↺ on a row only that one; **Save** keeps them. Edit with
 **Edit** in the navigation on the home screen — a form or raw JSON:
@@ -368,7 +369,7 @@ Sources are plain ES modules, split by role:
 - `scripts/migrate-backup.mjs` — 2.2 backups (format 1) to one backup of format 2
 - `scripts/tracker-csv.mjs` — the tracker log from a backup as CSV (one row per entry, for BI): `node scripts/tracker-csv.mjs backup.json -o tracker.csv`
 - `store/`, `scripts/release.mjs` — store listing sources and the release builder
-- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, notes, tracker, board, goals, routine, calendar,
+- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, home, notes, tracker, board, goals, routine, calendar,
   data, request,
   sync, web and real-extension tests);
   not part of the package
