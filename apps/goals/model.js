@@ -17,6 +17,7 @@ let started = false;
 export const getGoals = () => goals;
 export const goalById = (id) => goals.find((g) => g.id === id);
 export const childrenOf = (parentId) => goals.filter((g) => (g.parentId ?? null) === parentId);
+export const tasksOf = (id) => board.getTasks().filter((t) => t.goalId === id);
 export const subscribe = (fn) => subs.add(fn);
 const emit = () => subs.forEach((fn) => fn());
 
@@ -28,11 +29,18 @@ async function reload() {
   emit();
 }
 
+/* the goals only (the board shows them on its cards) */
+export async function load() {
+  if (started) return;
+  await reload();
+  started = true;
+}
+
+/* the goals with what their measures need: the tasks and the tracker */
 export async function start() {
-  await Promise.all([reload(), board.start(), tracker.start()]);
+  await Promise.all([load(), board.start(), tracker.start()]);
   board.subscribe(emit);
   tracker.subscribe(emit);
-  started = true;
 }
 
 db.onChange(({ store }) => started && store === "goals" && reload().catch(console.error));
@@ -171,7 +179,7 @@ export function progress(g, seen = new Set()) {
       break;
     }
     case "tasks": {
-      const tasks = board.getTasks().filter((t) => t.goalId === g.id);
+      const tasks = tasksOf(g.id);
       const n = tasks.filter((t) => t.status === "done").length;
       r = { value: tasks.length ? n / tasks.length : 0, text: tasks.length ? `${n} / ${tasks.length} tasks done` : "no tasks yet" };
       break;

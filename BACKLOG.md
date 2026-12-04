@@ -18,8 +18,7 @@ Links between apps are fields in the records themselves (no link store); every l
 record (a task's goal chip opens the goal, a goal lists its tasks).
 
 1. **Goals**: done (decisions in CLAUDE.md).
-2. **Links**: a task has `goalId` (chosen in the task dialog, a chip on the card, a filter on the board); a goal
-   shows its tasks and "+ Task".
+2. **Links** (task ↔ goal): done (CLAUDE.md).
 3. **Routine**: one week template, 7 columns × 24 h of blocks (name, icon, start, length, color; optional tracker
    type and goal); different blocks per day; "copy day to…", blocks made for several days at once, drag to move and
    resize (5 min steps). "Now: 🍳 Breakfast until 08:30, next 🏃 Exercise"; with a tracker type, whether the block

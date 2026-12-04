@@ -44,6 +44,7 @@ GOALS
 • Your life goals as a tree: areas, goals and stages, as deep as you like
 • Measure each goal its own way: done or not, a number (4 200 / 10 000 subscribers), its tasks, a tracker rule (smoked at most 0 times a day), or its subgoals
 • A tracker rule shows each day met or missed
+• Link tasks to goals: a goal lists its tasks, the board filters by goal
 
 TASK BOARD
 • Columns New, Planned, Work, Hold, Done
@@ -73,7 +74,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
-• Goals: a tree of your life goals, each with its own measure
+• Goals: a tree of your life goals, each with its own measure; tasks linked to goals
 • Choose which apps show in the bottom bar; icons only on a phone
 • Tracker: an activity that runs over several days shows in the log of each of them; one you forgot to finish stays on top
 • Notes: a named note closes without asking for its name again; Rename in the tab menu

@@ -76,6 +76,16 @@
 .gl-cell.missed { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); border-color: var(--danger); color: var(--fg); }
 .gl-cell.open { border: 1px dashed var(--border-strong); }
 
+.gl-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gl-sec-head button { height: 26px; padding: 0 10px; }
+.gl-task { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: center; gap: 10px; min-height: 32px; padding: 0 6px; cursor: pointer; border-bottom: 1px solid var(--border); }
+.gl-task:last-child { border-bottom: 0; }
+.gl-task:hover { background: var(--hover); }
+.gl-task:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.gl-task.done .gl-row-name { color: var(--muted); text-decoration: line-through; }
+.gl-status { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+.gl-status.s-work { color: var(--accent); font-weight: 600; }
+.gl-status.s-done { color: var(--ok); }
 .gl-sub { display: grid; grid-template-columns: minmax(0, 1fr) 80px 3em; align-items: center; gap: 10px; min-height: 32px; padding: 0 6px; cursor: pointer; border-bottom: 1px solid var(--border); }
 .gl-sub:last-child { border-bottom: 0; }
 .gl-sub:hover { background: var(--hover); }

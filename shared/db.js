@@ -13,7 +13,8 @@
  *                     icon: one emoji; archivedAt: null = active, a time = archived (no tile, entries stay)
  *   trackerEntries  { id, typeId, at, endAt?, updatedAt }
  *                     an event has no endAt; an activity has endAt: null while it runs, the end time when finished
- *   tasks           { id, name, description, status: "new" | "planned" | "work" | "hold" | "done", rank, createdAt, updatedAt }
+ *   tasks           { id, name, description, status: "new" | "planned" | "work" | "hold" | "done", goalId, rank, createdAt, updatedAt }
+ *                     goalId: the goal it serves (goals), null or missing = none
  *   goals           { id, name, description, parentId, rank, kind, options, doneAt, createdAt, updatedAt }
  *                     a tree: parentId null = top level, rank orders the siblings; doneAt: null or when it was marked
  *                     done. kind = how it is measured (apps/goals/model.js), with its options:

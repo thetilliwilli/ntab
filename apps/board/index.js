@@ -1,7 +1,9 @@
 /* the Board app: a kanban board (new / planned / work / hold / done) */
 
 import * as model from "./model.js";
+import * as goals from "../goals/model.js";
 import { $, el, fmtTime } from "../../shared/util.js";
+import { onOpen, openIn } from "../../shared/link.js";
 
 const report = (e) => {
   const t = $("bd-toast");
@@ -16,15 +18,37 @@ const report = (e) => {
 let drag = null; // { id, card, ghost, x, y, dx, dy, active, status, before }
 let shown = "new"; // on a phone one column at a time: the tab picked above them
 let dirty = false; // changes that arrived during a drag, drawn when it ends
+let goalFilter = ""; // "": every task, "none": the tasks without a goal, else a goal id (with its subgoals)
+
+/* a select of goals: the first option, then the tree indented */
+function goalOptions(sel, first, extra = []) {
+  const value = sel.value;
+  sel.textContent = "";
+  for (const [v, text] of [first, ...extra]) sel.append(new Option(text, v));
+  for (const { goal, depth } of goals.flat()) sel.append(new Option(`${"\u00a0\u00a0".repeat(depth)}${goal.name}${goal.doneAt != null ? " ✓" : ""}`, goal.id));
+  sel.value = value;
+  if (sel.value !== value) sel.value = first[0];
+}
+
+function shownTasks(status) {
+  const list = model.inColumn(status);
+  if (!goalFilter) return list;
+  if (goalFilter === "none") return list.filter((t) => !goals.goalById(t.goalId));
+  const ids = new Set(goals.subtree(goalFilter).map((g) => g.id));
+  return list.filter((t) => ids.has(t.goalId));
+}
 
 function render() {
   if (drag?.active) return (dirty = true);
   dirty = false;
+  $("bd-bar").hidden = !goals.getGoals().length;
+  goalOptions($("bd-filter"), ["", "all"], [["none", "— no goal —"]]);
+  goalFilter = $("bd-filter").value;
   const cols = $("bd-cols");
   cols.textContent = "";
   $("bd-tabs").textContent = "";
   for (const status of model.STATUSES) {
-    const tasks = model.inColumn(status);
+    const tasks = shownTasks(status);
     const tab = el("button", status === shown ? "on" : "", `${model.STATUS_NAMES[status]} ${tasks.length}`);
     tab.type = "button";
     tab.setAttribute("role", "tab");
@@ -60,6 +84,17 @@ function card(t) {
   handle.title = "Drag to move";
   c.append(handle, el("div", "bd-name", t.name));
   if (t.description) c.append(el("div", "bd-desc", t.description));
+  const goal = goals.goalById(t.goalId);
+  if (goal) {
+    const chip = el("button", "bd-goal-chip", `◎ ${goal.name}`);
+    chip.type = "button";
+    chip.title = "Open the goal";
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!c.dataset.noclick) openIn("goals", goal.id);
+    });
+    c.append(chip);
+  }
   c.append(el("div", "bd-meta", fmtTime(t.updatedAt)));
   c.addEventListener("click", () => !c.dataset.noclick && openTask(t));
   c.addEventListener("keydown", (e) => e.key === "Enter" && openTask(t));
@@ -138,8 +173,11 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && drag?.active && 
 
 let editing = null; // task being edited, null = a new one
 
-function openTask(task) {
+/* preset: fields of a new task (a goal's "+ Task" gives its goalId) */
+function openTask(task, preset = {}) {
   editing = task;
+  goalOptions($("bd-goal"), ["", "— no goal —"]);
+  $("bd-goal").value = goals.goalById(task?.goalId ?? preset.goalId) ? (task?.goalId ?? preset.goalId) : "";
   $("bd-task-title").textContent = task ? "Task" : "New task";
   $("bd-name").value = task?.name ?? "";
   $("bd-desc").value = task?.description ?? "";
@@ -154,11 +192,11 @@ function openTask(task) {
 async function writeTask() {
   const name = $("bd-name").value.trim();
   if (!name) return !($("bd-task-msg").textContent = "enter a name");
-  const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value };
+  const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value, goalId: $("bd-goal").value || null };
   try {
     if (!editing) await model.add(next);
     else if (editing.status !== next.status) {
-      await model.update(editing.id, { name, description: next.description });
+      await model.update(editing.id, { name, description: next.description, goalId: next.goalId });
       await model.move(editing.id, next.status);
     } else await model.update(editing.id, next);
     return true;
@@ -211,10 +249,18 @@ export default {
       }
     });
     $("bd-toast-x").addEventListener("click", () => ($("bd-toast").hidden = true));
+    $("bd-filter").addEventListener("change", render);
     model.subscribe(render);
+    goals.subscribe(render);
+    // { taskId }: that task's dialog; { goalId }: a new task for that goal
+    onOpen("board", async (arg) => {
+      await Promise.all([model.start(), goals.load()]);
+      const task = model.getTasks().find((t) => t.id === arg?.taskId);
+      if (task || !arg?.taskId) openTask(task ?? null, arg ?? {});
+    });
   },
 
-  start: () => model.start(),
+  start: () => Promise.all([model.start(), goals.load()]),
 
   show() {},
 };

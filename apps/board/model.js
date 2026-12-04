@@ -32,9 +32,9 @@ export async function start() {
 db.onChange(({ store }) => started && store === "tasks" && reload().catch(console.error));
 
 /* a new task goes on top of its column */
-export function add({ name, description = "", status = "new" }) {
+export function add({ name, description = "", status = "new", goalId = null }) {
   const now = Date.now();
-  return db.put("tasks", { id: db.uuid(), name, description, status, rank: firstRank(tasks), createdAt: now, updatedAt: now });
+  return db.put("tasks", { id: db.uuid(), name, description, status, goalId, rank: firstRank(tasks), createdAt: now, updatedAt: now });
 }
 
 export const update = (id, patch) => db.update("tasks", id, (t) => t && { ...t, ...patch, updatedAt: Date.now() });

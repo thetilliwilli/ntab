@@ -208,6 +208,9 @@ saves it and puts a copy right after it, open for editing. Drag cards between an
 anywhere on a card, a finger by its `⋮⋮` handle). A move changes only the moved card: its `rank` goes between its new
 neighbours.
 
+A task can serve a goal (**Goal** in the task dialog): the card shows the goal as a chip (a click opens it), and
+**Goal** above the columns shows only the tasks of one goal (with its subgoals) or those without a goal.
+
 ## Goals
 
 A tree of goals of any depth: every node is a goal, and you decide what it stands for — an area of life ("Health"),
@@ -226,7 +229,8 @@ How a goal is measured (**Measured by**):
   open; the progress is the share met over the last 14 days (8 weeks);
 - **Its subgoals** — their average.
 
-Any goal marked done counts as 100%. On a phone the tree and a goal show one at a time (**‹ Goals** goes back).
+Any goal marked done counts as 100%. A goal lists its tasks (a click opens the task on the board) and **+ Task** adds
+a new task for it. On a phone the tree and a goal show one at a time (**‹ Goals** goes back).
 
 ## Actions
 

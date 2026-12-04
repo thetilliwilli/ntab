@@ -72,7 +72,7 @@ ok("subgoals: their average", await q(P, `document.querySelector('.gl-prog .gl-p
 await pick("Weight");
 await tool("↑");
 await sleep(300);
-ok("↑ moves among the siblings", await q(P, `[...document.querySelectorAll('.gl-row-name')].map((n) => n.textContent).join() === 'Health,Weight,Visit a doctor'`));
+ok("↑ moves among the siblings", await q(P, `[...document.querySelectorAll('.gl-tree .gl-row-name')].map((n) => n.textContent).join() === 'Health,Weight,Visit a doctor'`));
 await P.ev(`document.querySelector('.gl-row .gl-tog').click()`);
 await sleep(100);
 ok("collapse hides the subgoals", await q(P, `document.querySelectorAll('.gl-row').length === 1 && document.querySelector('.gl-tog').textContent === '▸'`));
@@ -111,7 +111,7 @@ await tool("Edit");
 await sleep(150);
 ok("parent list: not itself", await q(P, `![...document.getElementById('gl-parent').options].some((o) => o.text.trim() === 'Quit smoking')`));
 await edit({ name: null, parent: "Health", kind: "tasks" });
-ok("moved under another goal: last there", (await byName(P, "Quit smoking")).parentId === health.id && (await q(P, `[...document.querySelectorAll('.gl-row-name')].map((n) => n.textContent).join()`)) === "Health,Weight,Visit a doctor,Quit smoking");
+ok("moved under another goal: last there", (await byName(P, "Quit smoking")).parentId === health.id && (await q(P, `[...document.querySelectorAll('.gl-tree .gl-row-name')].map((n) => n.textContent).join()`)) === "Health,Weight,Visit a doctor,Quit smoking", await q(P, `[...document.querySelectorAll('.gl-tree .gl-row-name')].map((n) => n.textContent).join()`));
 ok("path above the title", await q(P, `document.querySelector('.gl-path button').textContent === 'Health'`));
 if (SHOTS) await P.shot(`${SHOTS}/goals.png`);
 
@@ -145,6 +145,51 @@ await sleep(300);
 await P.ev(`document.querySelector('#set-nav [data-value=goals]').click()`);
 await sleep(300);
 ok("navigation: shown again", await q(P, `!document.querySelector('#bnav [data-view=goals]').hidden`));
+
+// links: a task for a goal (from the goal), its chip on the card opens the goal, the goal lists it, the filter
+await P.ev(`import('/apps/goals/model.js').then((m) => m.add({ name: 'YouTube 10k', kind: 'tasks' }))`);
+await openApp(P, "goals");
+await sleep(300);
+await pick("YouTube 10k");
+await P.ev(`[...document.querySelectorAll('.gl-sec-head button')].find((b) => b.textContent === '+ Task').click()`);
+await sleep(500);
+const yt = await byName(P, "YouTube 10k");
+ok("+ Task: the board's dialog, the goal chosen", await q(P, `!document.getElementById('app-board').hidden && document.getElementById('bd-task').open && document.getElementById('bd-goal').value === ${JSON.stringify(yt.id)} && document.getElementById('bd-goal').selectedOptions[0].text === 'YouTube 10k'`));
+await P.ev(`document.getElementById('bd-name').value = 'Record a video'; document.getElementById('bd-task-form').requestSubmit()`);
+await sleep(400);
+await P.ev(`document.getElementById('bd-new').click()`);
+await sleep(150);
+await P.ev(`document.getElementById('bd-name').value = 'Buy milk'; document.getElementById('bd-task-form').requestSubmit()`);
+await sleep(400);
+const tasks = await P.ev(dbAll("tasks"));
+ok("the task has the goal, the other none", tasks.find((t) => t.name === "Record a video").goalId === yt.id && tasks.find((t) => t.name === "Buy milk").goalId === null, JSON.stringify(tasks));
+ok("card: the goal chip", await q(P, `[...document.querySelectorAll('.bd-card')].filter((c) => c.querySelector('.bd-goal-chip')).map((c) => c.querySelector('.bd-name').textContent + ':' + c.querySelector('.bd-goal-chip').textContent).join() === 'Record a video:◎ YouTube 10k'`));
+ok("filter: shown when there are goals", await q(P, `!document.getElementById('bd-bar').hidden`));
+await P.ev(`document.getElementById('bd-filter').value = ${JSON.stringify(yt.id)}; document.getElementById('bd-filter').dispatchEvent(new Event('change'))`);
+await sleep(150);
+ok("filter: the goal's tasks only", await q(P, `[...document.querySelectorAll('.bd-card .bd-name')].map((n) => n.textContent).join() === 'Record a video'`));
+await P.ev(`document.getElementById('bd-filter').value = 'none'; document.getElementById('bd-filter').dispatchEvent(new Event('change'))`);
+await sleep(150);
+// a, b: tasks of a deleted goal count as having none
+ok("filter: no goal (or a deleted one)", (await q(P, `[...document.querySelectorAll('.bd-card .bd-name')].map((n) => n.textContent).sort().join()`)) === "Buy milk,a,b");
+await P.ev(`document.getElementById('bd-filter').value = ''; document.getElementById('bd-filter').dispatchEvent(new Event('change'))`);
+await sleep(150);
+await P.ev(`document.querySelector('.bd-goal-chip').click()`);
+await sleep(400);
+ok("chip opens the goal", await q(P, `!document.getElementById('app-goals').hidden && document.querySelector('.gl-title h2').textContent === 'YouTube 10k'`));
+ok("goal: its tasks listed, progress from them", await q(P, `[...document.querySelectorAll('.gl-task .gl-row-name')].map((n) => n.textContent).join() === 'Record a video' && document.querySelector('.gl-prog-text').textContent === '0 / 1 tasks done'`));
+await P.ev(`document.querySelector('.gl-task').click()`);
+await sleep(400);
+ok("a task in the goal opens on the board", await q(P, `!document.getElementById('app-board').hidden && document.getElementById('bd-task').open && document.getElementById('bd-name').value === 'Record a video'`));
+await P.ev(`document.getElementById('bd-status').value = 'done'; document.getElementById('bd-task-form').requestSubmit()`);
+await sleep(400);
+ok("status change keeps the goal", (await P.ev(dbAll("tasks"))).find((t) => t.name === "Record a video").goalId === yt.id);
+if (SHOTS) await P.shot(`${SHOTS}/goals-board.png`);
+await openApp(P, "goals");
+ok("goal: 100% once the task is done", await q(P, `document.querySelector('.gl-prog .gl-pct').textContent === '100%'`));
+if (SHOTS) await P.shot(`${SHOTS}/goals-tasks.png`);
+await P.ev(`import('/apps/goals/model.js').then((m) => m.remove(${JSON.stringify(yt.id)}))`);
+await sleep(300);
 
 // a phone: the tree, then a goal with a way back; the bar shows icons only
 await P.ev(`import('/apps/goals/model.js').then(async (m) => { const [g] = await m.add({ name: 'Family' }); await m.add({ name: 'Call parents weekly', parentId: g.id }); })`);

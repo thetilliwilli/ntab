@@ -95,6 +95,11 @@ save/session model, and `shell/apps.js` for the app contract.
   8 weeks), subgoals (average). Mark done makes any goal 100%. Delete takes the subgoals too (confirm with the count).
   The tree on the left, the goal on the right; a phone shows one of them (‹ Goals back). Moving: ↑ ↓ among siblings,
   the "Under" field for another parent.
+- Links between apps are fields in the records (no link store), each shown as a jump (`shared/link.js`: `openIn(app,
+  arg)`, an app registers its opener with `onOpen`). A task has `goalId` (Goal in the task dialog; a chip on the card
+  opens the goal; the board's Goal filter: all / no goal / a goal with its subgoals, shown when there are goals); a
+  goal lists its tasks (a click opens the task's dialog on the board) and "+ Task" opens a new one for it. A task whose
+  goal is gone counts as having none.
 - Board: fixed columns new / planned / work / hold / done; drag on pointer events (works with touch), status also in the
   task dialog. Under 600px one column at a time, picked by tabs. A new task goes on top of its column. Clone in the task dialog (to split a task): saves the
   form, puts a copy right after it (same column) and opens the copy.

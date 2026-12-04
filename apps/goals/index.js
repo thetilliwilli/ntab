@@ -3,7 +3,9 @@
 
 import * as model from "./model.js";
 import * as tracker from "../tracker/model.js";
+import { STATUS_NAMES } from "../board/model.js";
 import { $, el, isTouch } from "../../shared/util.js";
+import { onOpen, openIn } from "../../shared/link.js";
 
 let selected = null; // id of the goal shown on the right
 let detail = false; // a phone: the details are in front of the tree
@@ -138,7 +140,27 @@ function renderDetail() {
     sec.append(r);
   }
   if (!kids.length) sec.append(el("div", "muted", "None. Split the goal into stages or parts with + Subgoal."));
-  box.append(sec);
+  box.append(sec, tasksSection(g));
+}
+
+/* the tasks linked to the goal (a click opens one on the board), and "+ Task": a new one for this goal */
+function tasksSection(g) {
+  const tasks = model.tasksOf(g.id);
+  const sec = el("section", "gl-sec");
+  const head = el("div", "gl-sec-head");
+  head.append(el("h3", "", `Tasks${tasks.length ? ` · ${tasks.filter((t) => t.status === "done").length} / ${tasks.length} done` : ""}`), button("+ Task", "A new task on the board, for this goal", () => openIn("board", { goalId: g.id })));
+  sec.append(head);
+  for (const t of tasks) {
+    const r = el("div", `gl-task${t.status === "done" ? " done" : ""}`);
+    r.tabIndex = 0;
+    r.title = "Open the task";
+    r.append(el("span", `gl-status s-${t.status}`, STATUS_NAMES[t.status] ?? t.status), el("span", "gl-row-name", t.name));
+    r.addEventListener("click", () => openIn("board", { taskId: t.id }));
+    r.addEventListener("keydown", (e) => e.key === "Enter" && openIn("board", { taskId: t.id }));
+    sec.append(r);
+  }
+  if (!tasks.length) sec.append(el("div", "muted", "None yet: + Task adds one to the board for this goal."));
+  return sec;
 }
 
 function measureSection(g) {
@@ -313,6 +335,11 @@ export default {
     $("gl-edit-cancel").addEventListener("click", () => $("gl-edit").close());
     $("gl-edit-x").addEventListener("click", () => $("gl-edit").close());
     model.subscribe(render);
+    onOpen("goals", async (id) => {
+      await model.start();
+      for (const p of model.pathOf(id)) collapsed.delete(p.id); // unfold the branch it is in
+      select(id);
+    });
   },
 
   start: () => model.start(),

@@ -15,6 +15,7 @@ import { initUpdate } from "./update.js";
 import { $, isTouch } from "../shared/util.js";
 import * as platform from "../platform/index.js";
 import { startSync } from "../shared/sync.js";
+import { setGo } from "../shared/link.js";
 
 setViews(["home", "settings", ...apps.map((a) => a.id)]);
 
@@ -134,6 +135,7 @@ $("bnav").addEventListener("click", (e) => {
 
 /* ---------- start ---------- */
 
+setGo(setView);
 for (const app of apps) app.init();
 initHome();
 initActionsDialog();

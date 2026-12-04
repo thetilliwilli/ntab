@@ -98,6 +98,9 @@
 
   <!-- ===== app: board ===== -->
   <main class="app" id="app-board" hidden>
+    <div class="bd-bar" id="bd-bar" hidden>
+      <label class="check">Goal <select id="bd-filter" aria-label="Show the tasks of a goal"></select></label>
+    </div>
     <div class="bd-tabs seg" id="bd-tabs" role="tablist" aria-label="Column"></div>
     <div class="bd-cols" id="bd-cols"></div>
     <div class="bd-toast" id="bd-toast" hidden>
@@ -470,7 +473,10 @@
       <div class="dlg-body bd-form">
         <input id="bd-name" class="bd-name-in" placeholder="Name" aria-label="Task name" autocomplete="off" spellcheck="false">
         <textarea id="bd-desc" class="bd-desc-in" placeholder="Description (Ctrl+Enter saves)" aria-label="Task description" spellcheck="false"></textarea>
-        <label class="check">Status <select id="bd-status" aria-label="Status"></select></label>
+        <div class="bd-fields">
+          <label class="check">Status <select id="bd-status" aria-label="Status"></select></label>
+          <label class="check">Goal <select id="bd-goal" aria-label="Goal"></select></label>
+        </div>
       </div>
       <div class="dlg-foot">
         <button type="button" id="bd-del" class="bd-del">Delete</button>
