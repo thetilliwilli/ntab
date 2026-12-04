@@ -93,7 +93,7 @@ async function finish(run) {
   if (f) toast(`■ ${type?.icon ?? ""} ${type?.name ?? "?"} finished · ${fmtDuration(f.endAt - f.at)}`, () => model.resume(f.id).catch(report));
 }
 
-/* ---------- log: the day's entries by their start, newest first (a running activity among them, lit like its tile) ---------- */
+/* ---------- log: the day's entries by their start, newest first (a running activity among them, lit like its tile; one running since an earlier day on top) ---------- */
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const dayName = (d) => {
@@ -109,7 +109,9 @@ function renderLog() {
   $("tr-next").disabled = day >= startOfDay(now);
   const list = $("tr-log");
   list.textContent = "";
-  const entries = model.dayEntries(day, now).sort((a, b) => b.at - a.at);
+  // an activity still running from an earlier day (forgotten to finish?) goes on top; the rest by their start
+  const carried = (e) => e.endAt === null && e.at < day;
+  const entries = model.dayEntries(day, now).sort((a, b) => carried(b) - carried(a) || b.at - a.at);
   if (!entries.length) return list.append(el("div", "empty", "nothing logged"));
   // activity bars are as long as their duration, the longest one shown fills the column
   const longest = Math.max(1, ...entries.map((e) => (e.endAt === undefined ? 0 : (e.endAt ?? now) - e.at)));
@@ -118,7 +120,7 @@ function renderLog() {
 
 /* start | duration (activities: a bar as long as it is, growing while it runs) | icon | name | ×; the same on
    every screen size. a click anywhere but × opens the time editor (start and finish). an activity that started on
-   an earlier day shows that day (MM-DD, muted) as its start, its whole duration, and sorts last (by its start) */
+   an earlier day shows that day (MM-DD, muted) as its start, its whole duration, and sorts last (by its start), or first while it still runs */
 function logRow(e, longest, now) {
   const type = model.typeById(e.typeId);
   const live = e.endAt === null;

@@ -75,7 +75,9 @@ save/session model, and `shell/apps.js` for the app contract.
   never deleted; undo toast. The tile that started an activity finishes it (a tap again; undo in the toast); the
   running tile shows the live duration; running is its own color, a soft green tint with a green border (`--run`
   in tracker.css: not the accent blue of the duration bars, not a full fill, the user found that too bright). One log list (the user's wish, no separate
-  panel), strictly by time, newest first: a running activity stays in its place (by its start), lit like its tile.
+  panel), strictly by time, newest first: a running activity stays in its place (by its start), lit like its tile. An activity covering several days shows on
+  each of them (on the later days its start date `MM-DD`, muted, and its whole duration); one still running from an
+  earlier day goes on top of the list (to see one forgotten to finish).
   A row is start | duration | icon | name | × (no finish time, no Finish button), the same layout on every screen
   size (sizes in em, a phone only sets a smaller font; the user wants one layout and one code). A click on a row
   (anywhere but ×) opens one dialog with the start and, for an activity, the finish (a sheet at the bottom on phones;
