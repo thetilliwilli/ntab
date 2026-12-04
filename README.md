@@ -8,7 +8,8 @@ screen of large action tiles and a navigation bar at the bottom. Actions are lin
   activity that runs until you finish it;
 - **Task** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done;
 - **Goal** (goals) — your life goals as a tree (areas, goals, stages, any depth), each measured its own way;
-- **Routine** (routine) — your ideal week: blocks of time for each activity, day by day.
+- **Routine** (routine) — your ideal week: blocks of time for each activity, day by day;
+- **Calendar** (calendar) — the tasks that have a time, by day, week or month.
 
 All data lives in the browser (IndexedDB) and works offline; your own small server can sync it between your devices
 in real time (optional, see [Sync server](#sync-server)); a backup is one JSON file. No dependencies, no build step.
@@ -45,16 +46,16 @@ open it in any browser, or install it as an app (the install icon in Chrome's ad
 
 ## Home screen and navigation
 
-The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Task**, **Goal**, **Routine**, **Settings** (the lit one is in
+The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Task**, **Goal**, **Routine**, **Calendar**, **Settings** (the lit one is in
 front; a dot on Settings shows the sync state: green = synced, red = the sync server can't be reached). After a
 separator come the buttons of the screen in front: **Edit** (the actions editor) on Action, **Types** in the tracker,
-**New** on the board, in goals and the routine. An app also opens from its home tile. On a phone the bar shows icons only.
+**New** on the board, in goals, the routine and the calendar. An app also opens from its home tile. On a phone the bar shows icons only.
 **Settings → Navigation** hides apps from the bar on this device (Action and Settings always stay; a hidden app still
 opens from a tile).
 
 Every new tab, reload and browser restart opens the start screen of this device (**Settings → Start screen**):
 **Auto** (the default) is the tracker on a touch screen (a phone) and home otherwise; or always Action, Note, Track,
-Task, Goal or Routine. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
+Task, Goal, Routine or Calendar. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
 browser only (device record "start"). The address shows the screen as a route (`#/notes`); switching screens replaces
 it instead of adding browser history, and a route in the address on load is dropped for the start screen. **Settings → About** shows the version
 (`manifest.json`; the web version adds its build, the id of the cached file set, so you can tell whether a phone has
@@ -210,7 +211,8 @@ anywhere on a card, a finger by its `⋮⋮` handle). A move changes only the mo
 neighbours.
 
 A task can serve a goal (**Goal** in the task dialog): the card shows the goal as a chip (a click opens it), and
-**Goal** above the columns shows only the tasks of one goal (with its subgoals) or those without a goal.
+**Goal** above the columns shows only the tasks of one goal (with its subgoals) or those without a goal. **When**
+(a date and from / to, 24 hours; no end = an hour) puts a task into the calendar, × takes it out; the card shows it.
 
 ## Goals
 
@@ -249,6 +251,18 @@ The bar on top says what is now and what comes next ("Now: 🍳 Breakfast until 
 With a tracker type, this week's blocks show whether they were kept: ✓ when half of the block was spent on that
 activity (or the event was logged within it), ✗ when not. **Notify** (this device) sends a notification when a block
 starts, while an NTab page is open. On a phone one day shows at a time, picked by the tabs.
+
+## Calendar
+
+The tasks of the board that have a time, by **Day**, **Week** (the default on a computer) or **Month**; ‹ **Today** ›
+move through the time. With the mouse: draw on an empty place to make a task there (the task dialog opens over the
+calendar, status Planned; a click makes an hour), drag a task to another time or day, drag its bottom edge to change
+its end, click it to open it. The list on the left holds the open tasks without a time: drag one into the calendar
+(it gets an hour there; a New task becomes Planned). In the month a click on a day makes a task at 09:00, the day's
+number opens that day. Done tasks stay, crossed out. **Routine** shows your routine faintly behind the tasks,
+**Tracker** what the tracker logged on the right edge of each day (activities as bars). **Notify** (this device)
+sends a notification when a task starts, while an NTab page is open. **New** in the navigation makes a task at the
+next full hour.
 
 ## Actions
 
@@ -352,12 +366,13 @@ Sources are plain ES modules, split by role:
 - `apps/board/` — `index.js` (UI, drag and drop), `model.js` (tasks)
 - `apps/goals/` — `index.js` (UI: tree, details, edit dialog), `model.js` (the tree, the measures)
 - `apps/routine/` — `index.js` (UI: the week, mouse drawing, dialogs), `model.js` (blocks, now / next, kept),
-  `notify.js` (notifications at a block's start)
+  `notify.js` (notifications at the start of a block or a calendar task)
+- `apps/calendar/` — `index.js` (day / week / month, mouse drawing and dragging, the side list, overlays)
 - `server/ntab-server.mjs` — the sync server (see Sync server); not part of the package or the web version
 - `scripts/migrate-backup.mjs` — 2.2 backups (format 1) to one backup of format 2
 - `scripts/tracker-csv.mjs` — the tracker log from a backup as CSV (one row per entry, for BI): `node scripts/tracker-csv.mjs backup.json -o tracker.csv`
 - `store/`, `scripts/release.mjs` — store listing sources and the release builder
-- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, notes, tracker, board, goals, routine, data,
-  request,
+- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, notes, tracker, board, goals, routine, calendar,
+  data, request,
   sync, web and real-extension tests);
   not part of the package

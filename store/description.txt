@@ -1,4 +1,4 @@
-Every new tab opens a clean home screen with your favorite sites and small tools: a fast plain-text notepad with tabs (like Notepad++), an activity tracker, a task board, your life goals and your week's routine.
+Every new tab opens a clean home screen with your favorite sites and small tools: a fast plain-text notepad with tabs (like Notepad++), an activity tracker, a task board with a calendar, your life goals and your week's routine.
 
 Everything is saved in your browser as you type, nothing to set up. Export a backup to one JSON file whenever you like; NTab reminds you once a week. Want the same data on your laptop and your phone? Run the small sync server from the GitHub repository and connect them.
 
@@ -52,6 +52,12 @@ ROUTINE
 • See what is now and what comes next; a notification when a block starts
 • Linked to the tracker: see whether you kept each block this week
 
+CALENDAR
+• Your tasks with a time by day, week or month
+• Draw a task with the mouse, drag it to another time, drop in tasks that have no time yet
+• See your routine behind it and what the tracker logged beside it
+• A notification when a task starts
+
 TASK BOARD
 • Columns New, Planned, Work, Hold, Done
 • Tasks with a name and a description
@@ -80,6 +86,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• Calendar: tasks with a time by day, week or month, drawn and dragged with the mouse
 • Routine: your week as blocks of time, now / next, notifications, kept or missed from the tracker
 • Goals: a tree of your life goals, each with its own measure; tasks linked to goals
 • Choose which apps show in the bottom bar; icons only on a phone

@@ -11,6 +11,10 @@
 /* the goal filter, when there are goals */
 .bd-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
 .bd-bar select { height: 28px; max-width: 260px; }
+.bd-when { display: grid; grid-template-columns: auto minmax(0, 7.5em) minmax(0, 4.5em) auto minmax(0, 4.5em) 28px; align-items: center; gap: 6px; }
+.bd-when input { height: 28px; padding: 0 6px; font-family: var(--mono); font-size: 12px; }
+.bd-when button { height: 28px; padding: 0; }
+.bd-when-meta { color: var(--accent); }
 .bd-fields { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .bd-fields select { max-width: 240px; }
 /* the goal of a card: opens it */

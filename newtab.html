@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="apps/board/board.css">
   <link rel="stylesheet" href="apps/goals/goals.css">
   <link rel="stylesheet" href="apps/routine/routine.css">
+  <link rel="stylesheet" href="apps/calendar/calendar.css">
   <script src="shell/theme.js"></script>
 </head>
 <body>
@@ -131,6 +132,30 @@
     </div>
   </main>
 
+  <main class="app" id="app-calendar" hidden>
+    <div class="cl-bar">
+      <div class="cl-nav">
+        <button type="button" id="cl-prev" title="Earlier">‹</button>
+        <button type="button" id="cl-today">Today</button>
+        <button type="button" id="cl-next" title="Later">›</button>
+        <span class="cl-title" id="cl-title"></span>
+      </div>
+      <div class="seg cl-views" id="cl-views" role="group" aria-label="View">
+        <button type="button" data-view="day">Day</button>
+        <button type="button" data-view="week">Week</button>
+        <button type="button" data-view="month">Month</button>
+      </div>
+      <label class="check" title="The routine behind the tasks"><input type="checkbox" id="cl-plan" checked> Routine</label>
+      <label class="check" title="The tracker's activities on the right edge of a day"><input type="checkbox" id="cl-fact" checked> Tracker</label>
+      <span class="msg" id="cl-notify-msg"></span>
+      <button type="button" id="cl-notify" title="A notification when a task starts (while an NTab page is open)">🔕 Notify: off</button>
+    </div>
+    <div class="cl-main" id="cl-main">
+      <aside class="cl-side" id="cl-side" aria-label="Tasks without a time"></aside>
+      <div class="cl-grid" id="cl-grid"></div>
+    </div>
+  </main>
+
   <!-- ===== settings ===== -->
   <section class="settings" id="settings" aria-label="Settings" hidden>
     <div class="set-box">
@@ -144,6 +169,7 @@
           <button type="button" data-value="board">Task</button>
           <button type="button" data-value="goals">Goal</button>
           <button type="button" data-value="routine">Routine</button>
+          <button type="button" data-value="calendar">Calendar</button>
         </div>
         <span class="muted set-hint">What a new tab, a reload or a restart opens. Auto: Track on a touch screen (a phone), Action otherwise.</span>
       </div>
@@ -155,6 +181,7 @@
           <button type="button" data-value="board" aria-pressed="true">Task</button>
           <button type="button" data-value="goals" aria-pressed="true">Goal</button>
           <button type="button" data-value="routine" aria-pressed="true">Routine</button>
+          <button type="button" data-value="calendar" aria-pressed="true">Calendar</button>
         </div>
         <span class="muted set-hint">The apps shown in the bottom bar (click to show or hide). Action and Settings are always there; a hidden app still opens from a tile.</span>
       </div>
@@ -229,6 +256,7 @@
     <button class="bnav-btn" data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM9.2 4.5v15M14.8 4.5v15"/></svg><span>Task</span></button>
     <button class="bnav-btn" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg><span>Goal</span></button>
     <button class="bnav-btn" data-view="routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM7 9h6M7 12.5h10M7 16h4"/></svg><span>Routine</span></button>
+    <button class="bnav-btn" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v15h-17zM3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button>
     <button class="bnav-btn" data-view="settings" id="nav-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 17h17"/><path class="knob" d="M13 4.5h4v5h-4zM7 14.5h4v5H7z"/></svg><span>Settings</span></button>
     <span class="bnav-sep"></span>
     <div class="bnav-ctx" id="bnav-ctx"><!-- a fixed slot: the bar never moves when its button changes -->
@@ -236,6 +264,7 @@
       <button class="bnav-btn ctx" id="tr-edit" data-for="tracker" title="Rename, reorder or archive event types" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Types</span></button>
       <button class="bnav-btn ctx" id="bd-new" data-for="board" title="New task" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       <button class="bnav-btn ctx" id="rt-new" data-for="routine" title="New block" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+      <button class="bnav-btn ctx" id="cl-new" data-for="calendar" title="New task in the calendar (the next full hour)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       <button class="bnav-btn ctx" id="gl-new" data-for="goals" title="New top-level goal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
     </div>
   </nav>
@@ -497,6 +526,14 @@
         <div class="bd-fields">
           <label class="check">Status <select id="bd-status" aria-label="Status"></select></label>
           <label class="check">Goal <select id="bd-goal" aria-label="Goal"></select></label>
+        </div>
+        <div class="bd-when" role="group" aria-label="Time in the calendar">
+          <span class="check">When</span>
+          <input id="bd-date" placeholder="YYYY-MM-DD" aria-label="Date" autocomplete="off" inputmode="numeric">
+          <input id="bd-from" placeholder="HH:MM" aria-label="From" autocomplete="off" inputmode="numeric">
+          <span class="muted">–</span>
+          <input id="bd-to" placeholder="HH:MM" aria-label="To" autocomplete="off" inputmode="numeric">
+          <button type="button" id="bd-when-clear" title="No time (out of the calendar)">×</button>
         </div>
       </div>
       <div class="dlg-foot">

@@ -2,7 +2,8 @@
 
 import * as model from "./model.js";
 import * as goals from "../goals/model.js";
-import { $, el, fmtTime } from "../../shared/util.js";
+import { $, el, fmtTime, isTouch } from "../../shared/util.js";
+import { ymd, hm, parseDateTime } from "../../shared/time.js";
 import { onOpen, openIn } from "../../shared/link.js";
 
 const report = (e) => {
@@ -95,6 +96,7 @@ function card(t) {
     });
     c.append(chip);
   }
+  if (t.startAt != null) c.append(el("div", "bd-meta bd-when-meta", `📅 ${ymd(t.startAt)} ${hm(t.startAt)}${t.endAt != null ? `–${hm(t.endAt)}` : ""}`));
   c.append(el("div", "bd-meta", fmtTime(t.updatedAt)));
   c.addEventListener("click", () => !c.dataset.noclick && openTask(t));
   c.addEventListener("keydown", (e) => e.key === "Enter" && openTask(t));
@@ -173,30 +175,49 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && drag?.active && 
 
 let editing = null; // task being edited, null = a new one
 
-/* preset: fields of a new task (a goal's "+ Task" gives its goalId) */
+/* preset: fields of a new task (a goal's "+ Task" gives its goalId, the calendar startAt, endAt, status) */
 function openTask(task, preset = {}) {
   editing = task;
+  const v = task ?? preset;
+  $("bd-date").value = v.startAt != null ? ymd(v.startAt) : "";
+  $("bd-from").value = v.startAt != null ? hm(v.startAt) : "";
+  $("bd-to").value = v.endAt != null ? hm(v.endAt) : "";
   goalOptions($("bd-goal"), ["", "— no goal —"]);
   $("bd-goal").value = goals.goalById(task?.goalId ?? preset.goalId) ? (task?.goalId ?? preset.goalId) : "";
   $("bd-task-title").textContent = task ? "Task" : "New task";
   $("bd-name").value = task?.name ?? "";
   $("bd-desc").value = task?.description ?? "";
-  $("bd-status").value = task?.status ?? "new";
+  $("bd-status").value = task?.status ?? preset.status ?? "new";
   $("bd-del").hidden = $("bd-clone").hidden = !task;
   $("bd-task-msg").textContent = task ? `created ${fmtTime(task.createdAt)}` : "";
   if (!$("bd-task").open) $("bd-task").showModal();
-  $("bd-name").focus();
+  if (!isTouch()) $("bd-name").focus();
+}
+
+/* the When fields: { startAt, endAt } (both null when empty); throws with what is wrong. no end: an hour; an end
+   earlier than the start: the next day */
+function readWhen() {
+  const [date, from, to] = ["bd-date", "bd-from", "bd-to"].map((id) => $(id).value.trim());
+  if (!date && !from && !to) return { startAt: null, endAt: null };
+  const startAt = parseDateTime(date, from);
+  if (!Number.isFinite(startAt)) throw new Error("when: date YYYY-MM-DD and time HH:MM (24 hours)");
+  if (!to) return { startAt, endAt: startAt + 36e5 };
+  let endAt = parseDateTime(date, to);
+  if (!Number.isFinite(endAt)) throw new Error("when: the end as HH:MM (24 hours)");
+  if (endAt <= startAt) endAt += 864e5;
+  return { startAt, endAt };
 }
 
 /* writes the form; false (with the reason shown) if it can't */
 async function writeTask() {
   const name = $("bd-name").value.trim();
   if (!name) return !($("bd-task-msg").textContent = "enter a name");
-  const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value, goalId: $("bd-goal").value || null };
   try {
+    const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value, goalId: $("bd-goal").value || null, ...readWhen() };
     if (!editing) await model.add(next);
     else if (editing.status !== next.status) {
-      await model.update(editing.id, { name, description: next.description, goalId: next.goalId });
+      const { status, ...rest } = next;
+      await model.update(editing.id, rest);
       await model.move(editing.id, next.status);
     } else await model.update(editing.id, next);
     return true;
@@ -250,9 +271,10 @@ export default {
     });
     $("bd-toast-x").addEventListener("click", () => ($("bd-toast").hidden = true));
     $("bd-filter").addEventListener("change", render);
+    $("bd-when-clear").addEventListener("click", () => ["bd-date", "bd-from", "bd-to"].forEach((id) => ($(id).value = "")));
     model.subscribe(render);
     goals.subscribe(render);
-    // { taskId }: that task's dialog; { goalId }: a new task for that goal
+    // { taskId }: that task's dialog; else a new task with these fields ({ goalId }, { startAt, endAt, status })
     onOpen("board", async (arg) => {
       await Promise.all([model.start(), goals.load()]);
       const task = model.getTasks().find((t) => t.id === arg?.taskId);

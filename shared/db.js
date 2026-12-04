@@ -13,8 +13,10 @@
  *                     icon: one emoji; archivedAt: null = active, a time = archived (no tile, entries stay)
  *   trackerEntries  { id, typeId, at, endAt?, updatedAt }
  *                     an event has no endAt; an activity has endAt: null while it runs, the end time when finished
- *   tasks           { id, name, description, status: "new" | "planned" | "work" | "hold" | "done", goalId, rank, createdAt, updatedAt }
- *                     goalId: the goal it serves (goals), null or missing = none
+ *   tasks           { id, name, description, status: "new" | "planned" | "work" | "hold" | "done", goalId, startAt, endAt, rank,
+ *                     createdAt, updatedAt }
+ *                     goalId: the goal it serves (goals), null or missing = none; startAt, endAt: its time in the
+ *                     calendar, null or missing = none
  *   goals           { id, name, description, parentId, rank, kind, options, doneAt, createdAt, updatedAt }
  *                     a tree: parentId null = top level, rank orders the siblings; doneAt: null or when it was marked
  *                     done. kind = how it is measured (apps/goals/model.js), with its options:
@@ -40,7 +42,8 @@
  *                     "backup"  { lastExportAt, remindAt }
  *                     "sync"    { url, serverId, lastRev, paused }  the sync server (shared/sync.js); url has the token
  *                     "start"   { value }  the screen a page load opens: "auto" (none = auto), "home" or an app id
- *                     "notify"  { routine }  notifications at the start of routine blocks (while a page is open)
+ *                     "notify"  { routine, calendar }  notifications at the start of routine blocks, of calendar
+ *                               tasks (while a page is open)
  *                     "nav"     { hidden }  ids of the apps not shown in the bottom navigation (none = all shown)
  *   outbox          { id, store, updatedAt, deleted }  a record changed (or deleted) here that the server hasn't got
  *                     yet; kept only while a sync server is set (device "sync" has a url)

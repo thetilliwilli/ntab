@@ -41,7 +41,7 @@ function renderNow() {
 }
 
 function renderNotify() {
-  const on = notifyOn();
+  const on = notifyOn("routine");
   $("rt-notify").classList.toggle("on", on);
   $("rt-notify").setAttribute("aria-pressed", on);
   $("rt-notify").textContent = on ? "🔔 Notify: on" : "🔕 Notify: off";
@@ -394,7 +394,7 @@ export default {
     $("rt-copy-weekend").addEventListener("click", () => pickCopy([5, 6]));
     $("rt-copy-all").addEventListener("click", () => pickCopy([0, 1, 2, 3, 4, 5, 6]));
     $("rt-notify").addEventListener("click", async () => {
-      const msg = await setNotify(!notifyOn());
+      const msg = await setNotify("routine", !notifyOn("routine"));
       $("rt-notify-msg").textContent = msg ?? "";
       renderNotify();
     });

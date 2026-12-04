@@ -133,7 +133,8 @@ await sleep(400);
 ok("notify on: saved for this device", await q(P, `document.getElementById('rt-notify').classList.contains('on')`) && (await P.ev(dbAll("device"))).some((r) => r.name === "notify" && r.routine === true), await q(P, `document.getElementById('rt-notify-msg').textContent`));
 if (SHOTS) await P.shot(`${SHOTS}/routine.png`);
 // a block starting this minute: the page that starts sends its notification (once)
-await P.ev(`import('/apps/routine/model.js').then((m) => m.add({ name: 'Stretch', icon: '🧘', startMin: new Date().getHours() * 60 + new Date().getMinutes(), lengthMin: 5 }, [(new Date().getDay() + 6) % 7]))`);
+// (straight into the database: the app snaps blocks to 5 minutes, this one must start this very minute)
+await P.ev(`import('/shared/db.js').then((db) => db.put('routine', { id: 'stretch', name: 'Stretch', icon: '🧘', day: (new Date().getDay() + 6) % 7, startMin: new Date().getHours() * 60 + new Date().getMinutes(), lengthMin: 5, color: 'blue' }))`);
 await P.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.shown = []; window.Notification = class { static permission = "granted"; static requestPermission = async () => "granted"; constructor(t, o) { window.shown.push(t + " | " + o.body); } close() {} };` });
 await P.send("Page.reload");
 await sleep(2000);
