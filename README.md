@@ -6,7 +6,7 @@ screen of large action tiles and a navigation bar at the bottom. Actions are lin
 - **Note** (notes) — a tabbed plain-text notepad (think Notepad++), saved as you type, open tabs survive restarts;
 - **Track** (tracker) — tap a tile to log that something happened (smoked, workout, called mom…), or start an
   activity that runs until you finish it;
-- **Task** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done;
+- **Kanban** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done;
 - **Goal** (goals) — your life goals as a tree (areas, goals, stages, any depth), each measured its own way;
 - **Routine** (routine) — your ideal week: blocks of time for each activity, day by day;
 - **Calendar** (calendar) — a month to spread your tasks over days.
@@ -46,7 +46,7 @@ open it in any browser, or install it as an app (the install icon in Chrome's ad
 
 ## Home screen and navigation
 
-The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Task**, **Goal**, **Routine**, **Calendar**, **Settings** (the lit one is in
+The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Kanban**, **Goal**, **Routine**, **Calendar**, **Settings** (the lit one is in
 front; a dot on Settings shows the sync state: green = synced, red = the sync server can't be reached). After a
 separator come the buttons of the screen in front: **Edit** (the actions editor) on Action, **Types** in the tracker,
 **New** on the board, in goals, the routine and the calendar. An app also opens from its home tile. On a phone the bar shows icons only.
@@ -55,7 +55,7 @@ opens from a tile).
 
 Every new tab, reload and browser restart opens the start screen of this device (**Settings → Start screen**):
 **Auto** (the default) is the tracker on a touch screen (a phone) and home otherwise; or always Action, Note, Track,
-Task, Goal, Routine or Calendar. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
+Kanban, Goal, Routine or Calendar. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
 browser only (device record "start"). The address shows the screen as a route (`#/notes`); switching screens replaces
 it instead of adding browser history, and a route in the address on load is dropped for the start screen. **Settings → About** shows the version
 (`manifest.json`; the web version adds its build, the id of the cached file set, so you can tell whether a phone has
@@ -304,7 +304,7 @@ An action is a button of some `kind` with its `options`:
   nothing is asked at install), then sends it again.
 
 New features of this sort are new values of `kind`. Actions of a kind or an app this version doesn't know (from a backup of a
-newer version) are kept and not shown. The default list (made on the first start): Note, Track, Task, Gmail,
+newer version) are kept and not shown. The default list (made on the first start): Note, Track, Kanban, Gmail,
 YouTube. The editor's **+ notepad / + tracker / + task board** buttons add an app that isn't in the list; without
 the notepad it shows **add it back** and asks before saving.
 

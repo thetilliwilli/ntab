@@ -5,7 +5,7 @@
 export const actions = [
   { name: "Note", url: "#/notes" },
   { name: "Track", url: "#/tracker" },
-  { name: "Task", url: "#/board" },
+  { name: "Kanban", url: "#/board" },
   { name: "GitHub", url: "https://github.com" },
   { name: "Stack Overflow", url: "https://stackoverflow.com" },
   { name: "ChatGPT", url: "https://chatgpt.com" },

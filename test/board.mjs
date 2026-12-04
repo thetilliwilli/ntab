@@ -87,7 +87,7 @@ await Promise.all(["A", "B"].map((n, i) => [P, Q][i].ev(`(async () => { document
 await sleep(800);
 ok("concurrent creates: both saved", (await tasks(P)).length === 4, String((await tasks(P)).length));
 if (SHOTS) await P.shot(`${SHOTS}/board.png`);
-ok("title Task", (await P.ev(`document.title`)) === "Task");
+ok("title Kanban", (await P.ev(`document.title`)) === "Kanban");
 
 // clone (to split a task): the form is saved, a copy goes right after it in the same column and opens; it is its own task
 await P.ev(`document.querySelector('.bd-done .bd-card').click()`);

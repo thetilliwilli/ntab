@@ -130,9 +130,9 @@ save/session model, and `shell/apps.js` for the app contract.
   replaced, never added to history; a route in the address on load is dropped. An app loads its data when first
   opened on the page.
 - Names shown (the user's choice: the home screen is the Action app among the others): Action (home), Note (notes),
-  Track (tracker), Task (board), Goal (goals), Routine (routine), Calendar (calendar), in the navigation, the start screen choice, page titles and the default tiles. Ids,
+  Track (tracker), Kanban (board; was Task), Goal (goals), Routine (routine), Calendar (calendar), in the navigation, the start screen choice, page titles and the default tiles. Ids,
   routes (`#/notes`, `#/tracker`, `#/board`), code and data keep the old names.
-- Bottom navigation (replaced the sidebar, which the user didn't use): Action, Note, Track, Task, Goal, Routine,
+- Bottom navigation (replaced the sidebar, which the user didn't use): Action, Note, Track, Kanban, Goal, Routine,
   Calendar, Settings (icon + label, the screen in front lit in the accent with a bar on top), then a "|" separator and the buttons of the
   screen in front only: Edit (actions editor) on home, Types in the tracker, New on the board, in goals, the routine and the calendar, in a slot
   that is always there (empty on Notes / Settings): nothing in the bar ever moves when switching screens. Same bar on

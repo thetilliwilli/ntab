@@ -241,7 +241,7 @@ async function cloneTask() {
 
 export default {
   id: "board",
-  name: "Task",
+  name: "Kanban",
   what: "task board",
   icon: `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M5 3h22v26H5z"/><path stroke="#fff" stroke-width="2.4" d="M10 9v14M16 9v9M22 9v5"/></svg>`,
 

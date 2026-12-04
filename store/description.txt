@@ -3,8 +3,8 @@ Every new tab opens a clean home screen with your favorite sites and small tools
 Everything is saved in your browser as you type, nothing to set up. Export a backup to one JSON file whenever you like; NTab reminds you once a week. Want the same data on your laptop and your phone? Run the small sync server from the GitHub repository and connect them.
 
 NAVIGATION
-• A bar at the bottom: Action (your tiles), Note, Track, Task, Settings; the buttons of the open screen (Edit, Types, New) sit at its right
-• Choose the start screen of each device in Settings: Action, Note, Track or Task (automatic: Track on a phone, Action on a computer)
+• A bar at the bottom: Action (your tiles), Note, Track, Kanban, Goal, Routine, Calendar, Settings; the buttons of the open screen (Edit, Types, New) sit at its right
+• Choose the start screen of each device in Settings: Action, Note, Track, Kanban, Goal, Routine or Calendar (automatic: Track on a phone, Action on a computer)
 
 HOME SCREEN
 • Big tiles for your apps and sites
@@ -85,6 +85,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• The task board is called Kanban
 • Calendar: spread your tasks over the days of a month by drag and drop
 • Routine: your week as blocks of time, now / next, notifications, kept or missed from the tracker
 • Goals: a tree of your life goals, each with its own measure; tasks linked to goals

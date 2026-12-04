@@ -37,7 +37,7 @@ ok("nav: tracker lit, Types after the separator", n.on === "tracker" && n.ctx ==
 still(n);
 await openApp(P, "board");
 n = await nav();
-ok("nav: board lit, Task", n.on === "board" && n.ctx === "bd-new", JSON.stringify(n));
+ok("nav: board lit, Kanban", n.on === "board" && n.ctx === "bd-new", JSON.stringify(n));
 still(n);
 await openApp(P, "home");
 n = await nav();
