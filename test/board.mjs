@@ -104,6 +104,14 @@ cl = await tasks(P);
 ok("clone: the copy changed, the original not", JSON.stringify(await col(P, "done")) === '["Call bank"]' && JSON.stringify(await col(P, "work")) === '["Call bank: part 2"]' && cl.length === 5, JSON.stringify(cl.map((t) => [t.name, t.status])));
 ok("clone: no button for a new task", await P.ev(`(document.getElementById('bd-new').click(), document.getElementById('bd-clone').hidden)`));
 await P.ev(`document.getElementById('bd-task').close()`);
+// a move keeps where the lists were scrolled to (they are drawn anew)
+await P.ev(`import('/apps/board/model.js').then(async (m) => { for (let i = 0; i < 30; i++) await m.add({ name: 'Bulk ' + i }); })`);
+await sleep(500);
+await P.ev(`document.querySelector('.bd-new .bd-list').scrollTop = 600`);
+const before = await P.ev(`document.querySelector('.bd-new .bd-list').scrollTop`);
+await P.ev(`import('/apps/board/model.js').then((m) => m.move(m.inColumn('new')[20].id, 'planned'))`);
+await sleep(800);
+ok("a move keeps the column's scroll", before > 0 && (await P.ev(`document.querySelector('.bd-new .bd-list').scrollTop`)) === before && (await col(P, "planned")).includes("Bulk 9"), JSON.stringify([before, await P.ev(`document.querySelector(".bd-new .bd-list").scrollTop`), await col(P, "planned")]));
 console.log("errors:", P.errors, Q.errors);
 await P.close(); await Q.close();
 process.exit(0);

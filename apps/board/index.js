@@ -46,6 +46,9 @@ function render() {
   goalOptions($("bd-filter"), ["", "all"], [["none", "— no goal —"]]);
   goalFilter = $("bd-filter").value;
   const cols = $("bd-cols");
+  // the columns are drawn anew: each list keeps where it was scrolled to (a move, a change from another page)
+  const scroll = new Map([...cols.querySelectorAll(".bd-col")].map((c) => [c.dataset.status, c.querySelector(".bd-list").scrollTop]));
+  const left = cols.scrollLeft;
   cols.textContent = "";
   $("bd-tabs").textContent = "";
   for (const status of model.STATUSES) {
@@ -74,7 +77,9 @@ function render() {
     if (!tasks.length) list.append(el("div", "bd-none", "—"));
     col.append(head, list);
     cols.append(col);
+    list.scrollTop = scroll.get(status) ?? 0;
   }
+  cols.scrollLeft = left;
 }
 
 function card(t) {
