@@ -9,7 +9,7 @@ screen of large action tiles and a navigation bar at the bottom. Actions are lin
 - **Task** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done;
 - **Goal** (goals) — your life goals as a tree (areas, goals, stages, any depth), each measured its own way;
 - **Routine** (routine) — your ideal week: blocks of time for each activity, day by day;
-- **Calendar** (calendar) — the tasks that have a time, by day, week or month.
+- **Calendar** (calendar) — a month to spread your tasks over days.
 
 All data lives in the browser (IndexedDB) and works offline; your own small server can sync it between your devices
 in real time (optional, see [Sync server](#sync-server)); a backup is one JSON file. No dependencies, no build step.
@@ -211,8 +211,8 @@ anywhere on a card, a finger by its `⋮⋮` handle). A move changes only the mo
 neighbours.
 
 A task can serve a goal (**Goal** in the task dialog): the card shows the goal as a chip (a click opens it), and
-**Goal** above the columns shows only the tasks of one goal (with its subgoals) or those without a goal. **When**
-(a date and from / to, 24 hours; no end = an hour) puts a task into the calendar, × takes it out; the card shows it.
+**Goal** above the columns shows only the tasks of one goal (with its subgoals) or those without a goal. **Date**
+(`YYYY-MM-DD`, or the calendar button beside it) puts a task on a day of the calendar, × takes it off; the card shows it.
 
 ## Goals
 
@@ -254,15 +254,11 @@ starts, while an NTab page is open. On a phone one day shows at a time, picked b
 
 ## Calendar
 
-The tasks of the board that have a time, by **Day**, **Week** (the default on a computer) or **Month**; ‹ **Today** ›
-move through the time. With the mouse: draw on an empty place to make a task there (the task dialog opens over the
-calendar, status Planned; a click makes an hour), drag a task to another time or day, drag its bottom edge to change
-its end, click it to open it. The list on the left holds the open tasks without a time: drag one into the calendar
-(it gets an hour there; a New task becomes Planned). In the month a click on a day makes a task at 09:00, the day's
-number opens that day. Done tasks stay, crossed out. **Routine** shows your routine faintly behind the tasks,
-**Tracker** what the tracker logged on the right edge of each day (activities as bars). **Notify** (this device)
-sends a notification when a task starts, while an NTab page is open. **New** in the navigation makes a task at the
-next full hour.
+A month of days with the tasks planned for them; ‹ **Today** › move through the months. A task gets a day, not a
+time: when in the day you do it is up to you. The list on the left holds the open tasks without a date: drag one
+onto a day (a New task becomes Planned), drag a task to another day, or back to the list to take its day away.
+Click a task to open it (the task dialog, over the calendar); click an empty part of a day to add a task for it.
+**New** in the navigation adds a task for today. Done tasks stay, crossed out.
 
 ## Actions
 
@@ -366,8 +362,8 @@ Sources are plain ES modules, split by role:
 - `apps/board/` — `index.js` (UI, drag and drop), `model.js` (tasks)
 - `apps/goals/` — `index.js` (UI: tree, details, edit dialog), `model.js` (the tree, the measures)
 - `apps/routine/` — `index.js` (UI: the week, mouse drawing, dialogs), `model.js` (blocks, now / next, kept),
-  `notify.js` (notifications at the start of a block or a calendar task)
-- `apps/calendar/` — `index.js` (day / week / month, mouse drawing and dragging, the side list, overlays)
+  `notify.js` (notifications at a block's start)
+- `apps/calendar/` — `index.js` (the month, drag and drop of tasks onto days)
 - `server/ntab-server.mjs` — the sync server (see Sync server); not part of the package or the web version
 - `scripts/migrate-backup.mjs` — 2.2 backups (format 1) to one backup of format 2
 - `scripts/tracker-csv.mjs` — the tracker log from a backup as CSV (one row per entry, for BI): `node scripts/tracker-csv.mjs backup.json -o tracker.csv`

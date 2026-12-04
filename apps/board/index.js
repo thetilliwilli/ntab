@@ -3,7 +3,7 @@
 import * as model from "./model.js";
 import * as goals from "../goals/model.js";
 import { $, el, fmtTime, isTouch } from "../../shared/util.js";
-import { ymd, hm, parseDateTime } from "../../shared/time.js";
+import { parseDate } from "../../shared/time.js";
 import { onOpen, openIn } from "../../shared/link.js";
 
 const report = (e) => {
@@ -96,7 +96,7 @@ function card(t) {
     });
     c.append(chip);
   }
-  if (t.startAt != null) c.append(el("div", "bd-meta bd-when-meta", `📅 ${ymd(t.startAt)} ${hm(t.startAt)}${t.endAt != null ? `–${hm(t.endAt)}` : ""}`));
+  if (t.date) c.append(el("div", "bd-meta bd-when-meta", `📅 ${t.date}`));
   c.append(el("div", "bd-meta", fmtTime(t.updatedAt)));
   c.addEventListener("click", () => !c.dataset.noclick && openTask(t));
   c.addEventListener("keydown", (e) => e.key === "Enter" && openTask(t));
@@ -175,13 +175,11 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && drag?.active && 
 
 let editing = null; // task being edited, null = a new one
 
-/* preset: fields of a new task (a goal's "+ Task" gives its goalId, the calendar startAt, endAt, status) */
+/* preset: fields of a new task (a goal's "+ Task" gives its goalId, the calendar date and status) */
 function openTask(task, preset = {}) {
   editing = task;
   const v = task ?? preset;
-  $("bd-date").value = v.startAt != null ? ymd(v.startAt) : "";
-  $("bd-from").value = v.startAt != null ? hm(v.startAt) : "";
-  $("bd-to").value = v.endAt != null ? hm(v.endAt) : "";
+  $("bd-date").value = v.date ?? "";
   goalOptions($("bd-goal"), ["", "— no goal —"]);
   $("bd-goal").value = goals.goalById(task?.goalId ?? preset.goalId) ? (task?.goalId ?? preset.goalId) : "";
   $("bd-task-title").textContent = task ? "Task" : "New task";
@@ -194,18 +192,13 @@ function openTask(task, preset = {}) {
   if (!isTouch()) $("bd-name").focus();
 }
 
-/* the When fields: { startAt, endAt } (both null when empty); throws with what is wrong. no end: an hour; an end
-   earlier than the start: the next day */
-function readWhen() {
-  const [date, from, to] = ["bd-date", "bd-from", "bd-to"].map((id) => $(id).value.trim());
-  if (!date && !from && !to) return { startAt: null, endAt: null };
-  const startAt = parseDateTime(date, from);
-  if (!Number.isFinite(startAt)) throw new Error("when: date YYYY-MM-DD and time HH:MM (24 hours)");
-  if (!to) return { startAt, endAt: startAt + 36e5 };
-  let endAt = parseDateTime(date, to);
-  if (!Number.isFinite(endAt)) throw new Error("when: the end as HH:MM (24 hours)");
-  if (endAt <= startAt) endAt += 864e5;
-  return { startAt, endAt };
+/* the Date field: { date } ("YYYY-MM-DD", or null when empty); throws when it isn't a date */
+function readDate() {
+  const v = $("bd-date").value.trim();
+  if (!v) return { date: null };
+  const date = parseDate(v);
+  if (!date) throw new Error("date: YYYY-MM-DD");
+  return { date };
 }
 
 /* writes the form; false (with the reason shown) if it can't */
@@ -213,7 +206,7 @@ async function writeTask() {
   const name = $("bd-name").value.trim();
   if (!name) return !($("bd-task-msg").textContent = "enter a name");
   try {
-    const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value, goalId: $("bd-goal").value || null, ...readWhen() };
+    const next = { name, description: $("bd-desc").value.trim(), status: $("bd-status").value, goalId: $("bd-goal").value || null, ...readDate() };
     if (!editing) await model.add(next);
     else if (editing.status !== next.status) {
       const { status, ...rest } = next;
@@ -271,10 +264,21 @@ export default {
     });
     $("bd-toast-x").addEventListener("click", () => ($("bd-toast").hidden = true));
     $("bd-filter").addEventListener("change", render);
-    $("bd-when-clear").addEventListener("click", () => ["bd-date", "bd-from", "bd-to"].forEach((id) => ($(id).value = "")));
+    $("bd-when-clear").addEventListener("click", () => ($("bd-date").value = ""));
+    // the system date picker; what it picks goes into our field as YYYY-MM-DD
+    $("bd-date-sys").addEventListener("change", () => $("bd-date-sys").value && ($("bd-date").value = $("bd-date-sys").value));
+    $("bd-date-pick").addEventListener("click", () => {
+      const sys = $("bd-date-sys");
+      sys.value = parseDate($("bd-date").value) ?? "";
+      try {
+        sys.showPicker();
+      } catch {
+        sys.focus();
+      }
+    });
     model.subscribe(render);
     goals.subscribe(render);
-    // { taskId }: that task's dialog; else a new task with these fields ({ goalId }, { startAt, endAt, status })
+    // { taskId }: that task's dialog; else a new task with these fields ({ goalId }, { date, status })
     onOpen("board", async (arg) => {
       await Promise.all([model.start(), goals.load()]);
       const task = model.getTasks().find((t) => t.id === arg?.taskId);

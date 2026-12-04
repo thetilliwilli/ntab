@@ -1,12 +1,9 @@
-/* notifications while an NTab page is open (one page of the browser sends them: Web Lock "ntab-notify"): at the
-   start of a routine block, at the start of a calendar task (not done). on or off per kind and device: the "device"
-   record "notify" { routine, calendar } */
+/* notifications at the start of a routine block, while an NTab page is open (one page of the browser sends them:
+   Web Lock "ntab-notify"). on or off per device: the "device" record "notify" { routine } */
 
 import * as db from "../../shared/db.js";
 import * as model from "./model.js";
-import * as board from "../board/model.js";
 import { openIn } from "../../shared/link.js";
-import { hm as clock } from "../../shared/time.js";
 
 let pref = {};
 let last = 0; // the time checked last: what starts after it and up to now is due
@@ -30,7 +27,7 @@ export async function setNotify(kind, value) {
     return { ...rest, [kind]: value };
   });
   await loadPref();
-  return value ? `a notification comes when a ${kind === "calendar" ? "task" : "block"} starts, while an NTab page is open` : null;
+  return value ? "a notification comes when a block starts, while an NTab page is open" : null;
 }
 
 function notify(title, body, tag, app) {
@@ -47,23 +44,15 @@ async function check() {
   // after a sleep (or the first time): only what started within the last minute
   const from = now - last > 5 * 60000 ? now - 60000 : last;
   last = now;
-  if (!("Notification" in window) || Notification.permission !== "granted" || (!pref.routine && !pref.calendar)) return;
-  if (pref.routine) {
-    await model.start();
-    const day = new Date(now).setHours(0, 0, 0, 0);
-    for (const b of model.blocksOf(model.weekday(now))) {
-      const at = day + b.startMin * 60000;
-      if (at <= from || at > now) continue;
-      const { next } = model.nowNext(now + 60000);
-      const time = `${model.hm(b.startMin)}–${model.hm(b.startMin + b.lengthMin)}`;
-      notify(`${b.icon ? `${b.icon} ` : ""}${b.name}`, next && next.id !== b.id ? `${time} · next ${next.icon ? `${next.icon} ` : ""}${next.name} ${model.hm(next.startMin)}` : time, `ntab-routine-${b.id}-${day}`, "routine");
-    }
-  }
-  if (pref.calendar) {
-    await board.start();
-    for (const t of board.getTasks())
-      if (t.startAt > from && t.startAt <= now && t.status !== "done")
-        notify(`📅 ${t.name}`, `${clock(t.startAt)}–${clock(t.endAt ?? t.startAt + 36e5)}`, `ntab-task-${t.id}-${t.startAt}`, "calendar");
+  if (!("Notification" in window) || Notification.permission !== "granted" || !pref.routine) return;
+  await model.start();
+  const day = new Date(now).setHours(0, 0, 0, 0);
+  for (const b of model.blocksOf(model.weekday(now))) {
+    const at = day + b.startMin * 60000;
+    if (at <= from || at > now) continue;
+    const { next } = model.nowNext(now + 60000);
+    const time = `${model.hm(b.startMin)}–${model.hm(b.startMin + b.lengthMin)}`;
+    notify(`${b.icon ? `${b.icon} ` : ""}${b.name}`, next && next.id !== b.id ? `${time} · next ${next.icon ? `${next.icon} ` : ""}${next.name} ${model.hm(next.startMin)}` : time, `ntab-routine-${b.id}-${day}`, "routine");
   }
 }
 

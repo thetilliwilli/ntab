@@ -53,10 +53,9 @@ ROUTINE
 • Linked to the tracker: see whether you kept each block this week
 
 CALENDAR
-• Your tasks with a time by day, week or month
-• Draw a task with the mouse, drag it to another time, drop in tasks that have no time yet
-• See your routine behind it and what the tracker logged beside it
-• A notification when a task starts
+• A month to spread your tasks over days
+• Drag tasks without a date onto days, from day to day, or back
+• Pick a task's day in its window with a date picker
 
 TASK BOARD
 • Columns New, Planned, Work, Hold, Done
@@ -86,7 +85,7 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
-• Calendar: tasks with a time by day, week or month, drawn and dragged with the mouse
+• Calendar: spread your tasks over the days of a month by drag and drop
 • Routine: your week as blocks of time, now / next, notifications, kept or missed from the tracker
 • Goals: a tree of your life goals, each with its own measure; tasks linked to goals
 • Choose which apps show in the bottom bar; icons only on a phone

@@ -101,17 +101,16 @@ save/session model, and `shell/apps.js` for the app contract.
   makes copies; ⧉ on a day copies it to other days, replacing theirs. The bar: "Now: … until …, next …". With a tracker
   type, this week's started blocks show ✓ / ✗ (an activity: half the block spent on it; an event: one logged within
   it). Notifications at a block's start only while an NTab page is open (the user's choice to try it; one page sends
-  them, Web Lock `ntab-notify`; device record "notify"); the extension has no `notifications` permission, so it
+  them, Web Lock `ntab-notify`; device record "notify" `routine`); the extension has no `notifications` permission, so it
   depends on the browser allowing the page's notifications. A phone shows one day, picked by tabs.
-- Calendar: its items are tasks with a time (`startAt`, `endAt` on the task; the user's choice: only tasks, no all-day
-  items, no repeats — the routine is for that). Day / week / month (week on a computer, day on a touch screen). The
-  mouse draws a new task (the board's dialog opens over the calendar, status planned; a click = an hour), drags a task
-  (also to another day) and its bottom edge; a click opens the task's dialog without leaving the calendar
-  (`openIn(app, arg, { stay: true })`). The side list (not on phones) has the open tasks without a time: drag one in
-  (an hour; a new one becomes planned). Done tasks stay, crossed out. Overlays (checkboxes, per page): the routine
-  behind (faint), the tracker on the right edge (activities as bars, events as ticks). The task dialog has When: date
-  `YYYY-MM-DD`, from / to `HH:MM` (no end = an hour, an end before the start = the next day, × clears it); the card
-  shows it. Notifications at a task's start like the routine's (`notify.js`, device record "notify" `calendar`).
+- Calendar: a month only (day and week views and times of day were tried and dropped: the user plans tasks by day,
+  when in the day is up to them; finer times may come back later if needed). A task's day is `date` "YYYY-MM-DD" (a day,
+  not a moment); no repeats (the routine is for that), only tasks. The list on the left (not on phones) has the open
+  tasks without a date; the mouse drags a task onto a day (a new one becomes planned), to another day, or back to the
+  list (no date). A click on a task opens the board's dialog over the calendar (`openIn(app, arg, { stay: true })`), on
+  an empty part of a day makes a planned task for it; New = a task for today. Done tasks stay, crossed out. The task
+  dialog's Date: our `YYYY-MM-DD` field with the system date picker beside it (like the tracker), × clears it; the card
+  shows it. No calendar notifications (no times).
 - Links between apps are fields in the records (no link store), each shown as a jump (`shared/link.js`: `openIn(app,
   arg)`, an app registers its opener with `onOpen`). A task has `goalId` (Goal in the task dialog; a chip on the card
   opens the goal; the board's Goal filter: all / no goal / a goal with its subgoals, shown when there are goals); a

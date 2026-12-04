@@ -1,4 +1,4 @@
-/* the Calendar app: a bar (period, view, overlays), the tasks without a time on the left, the days on the right */
+/* the Calendar app: a month of days with their tasks; the tasks without a date on the left */
 
 #app-calendar {
   display: grid;
@@ -8,116 +8,58 @@
   background: var(--bg);
 }
 
-.cl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; padding: 4px 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
-.cl-nav { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.cl-nav button { height: 28px; min-width: 28px; padding: 0 8px; }
-.cl-title { margin-left: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cl-views { margin: 0; }
-.cl-views button { height: 28px; padding: 0 12px; border-right: 1px solid var(--border); }
-.cl-views button:last-child { border-right: 0; }
-#cl-notify { height: 28px; padding: 0 10px; }
-#cl-notify.on { border-color: var(--accent); color: var(--accent); }
-.cl-bar .msg { flex: 0 1 auto; }
+.cl-bar { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.cl-bar button { height: 28px; min-width: 28px; padding: 0 8px; }
+.cl-title { flex: 1; margin-left: 8px; font-weight: 600; white-space: nowrap; }
+.cl-hint { font-size: 12px; }
 
 .cl-main { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; }
 
-/* the tasks without a time */
-.cl-side { min-height: 0; overflow: hidden auto; padding: 8px; background: var(--panel); border-right: 1px solid var(--border); }
-.cl-side h3 { margin: 2px 2px 8px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.cl-side-task { display: grid; gap: 2px; margin-bottom: 6px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong); cursor: grab; user-select: none; }
-.cl-side-task:hover, .cl-side-task:focus-visible { border-color: var(--accent); outline: none; }
-.cl-side-task.s-work { border-left-color: var(--accent); }
-.cl-side-name { font-weight: 600; overflow-wrap: anywhere; }
-.cl-side-status { color: var(--muted); font-size: 11px; }
+/* the tasks without a date: drag one onto a day (or a dated one back here) */
+.cl-side { display: flex; flex-direction: column; min-height: 0; padding: 8px; background: var(--panel); border-right: 1px solid var(--border); }
+.cl-side h3 { flex: none; margin: 2px 2px 8px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.cl-side-list { flex: 1; min-height: 0; overflow: hidden auto; }
+.cl-side .cl-chip { margin-bottom: 4px; padding: 5px 8px; white-space: normal; overflow-wrap: anywhere; }
+.cl-side.cl-drop { box-shadow: inset 0 0 0 2px var(--accent); }
 
-.cl-grid { min-height: 0; min-width: 0; display: grid; }
-
-/* day and week: a column per day, an hour is 60px */
-.cl-week { min-height: 0; overflow: auto; background: var(--surface); }
-.cl-head { position: sticky; top: 0; z-index: 5; display: grid; background: var(--panel); border-bottom: 1px solid var(--border); }
-.cl-corner { border-right: 1px solid var(--border); }
-.cl-day-head { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0; border: 0; border-right: 1px solid var(--border); background: none; }
-.cl-day-head:hover { background: var(--hover); }
-.cl-day-head.today { box-shadow: inset 0 -3px 0 var(--accent); color: var(--accent); }
-.cl-day-name { font-weight: 600; }
-.cl-day-date { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.cl-body { display: grid; grid-template-columns: 52px minmax(0, 1fr); }
-.cl-hours { position: relative; height: 1440px; border-right: 1px solid var(--border); }
-.cl-hours span { position: absolute; right: 6px; transform: translateY(-50%); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.cl-hours span:first-child { transform: none; }
-.cl-cols { display: grid; }
-.cl-col {
-  position: relative;
-  height: 1440px;
-  border-right: 1px solid var(--border);
-  background:
-    repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 60px),
-    repeating-linear-gradient(to bottom, transparent 0 30px, color-mix(in srgb, var(--border) 45%, transparent) 30px 31px, transparent 31px 60px);
-  cursor: crosshair;
-}
-.cl-col.today { background-color: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
-.cl-nowline { position: absolute; left: 0; right: 0; z-index: 4; height: 2px; margin-top: -1px; background: var(--danger); pointer-events: none; }
-
-/* the routine behind: faint, not clickable */
-.cl-plan { position: absolute; left: 0; right: 6px; z-index: 0; padding: 1px 4px; overflow: hidden; background: color-mix(in srgb, var(--c) 9%, transparent); border-left: 2px solid color-mix(in srgb, var(--c) 45%, transparent); color: color-mix(in srgb, var(--c) 70%, var(--muted)); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
-/* the tracker on the right edge: activities as bars, events as ticks */
-.cl-fact { position: absolute; right: 0; z-index: 3; width: 5px; background: #1f9d55; opacity: 0.8; }
-.cl-fact.ev { height: 3px; width: 10px; margin-top: -1px; }
-
-.cl-task {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  min-height: 5px;
-  margin-left: 1px;
-  padding: 2px 4px 0 6px;
+/* a task: its status on the left edge */
+.cl-chip {
+  padding: 2px 6px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--surface));
-  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
   font-size: 12px;
-  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   cursor: grab;
   user-select: none;
 }
-.cl-task:hover { z-index: 3; border-color: var(--accent); }
-.cl-task:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.cl-task.s-done { opacity: 0.55; border-left-color: var(--ok); }
-.cl-task.s-done .cl-task-name, .cl-cell-task.s-done { text-decoration: line-through; }
-.cl-task.s-hold { border-left-color: var(--border-strong); }
-.cl-task.dragging { opacity: 0.3; }
-.cl-ghost { z-index: 6; opacity: 0.85; color: var(--muted); pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
-.cl-task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.cl-task-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cl-task.short { flex-direction: row; align-items: center; gap: 6px; padding-top: 0; }
-.cl-task.short .cl-task-time { display: none; }
-.cl-resize { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; }
+.cl-chip:hover, .cl-chip:focus-visible { border-color: var(--accent); outline: none; }
+.cl-chip.s-planned { border-left-color: var(--accent); }
+.cl-chip.s-work { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.cl-chip.s-done { border-left-color: var(--ok); color: var(--muted); text-decoration: line-through; }
+.cl-chip.dragging { opacity: 0.35; }
+.cl-ghost { position: fixed; z-index: 100; margin: 0; pointer-events: none; opacity: 0.9; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); border-color: var(--accent); }
 body.cl-dragging, body.cl-dragging * { cursor: grabbing !important; }
 
-/* month */
-.cl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); min-height: 0; overflow: auto; background: var(--border); gap: 1px; }
-.cl-month-wd { padding: 6px 8px; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; }
-.cl-cell { display: flex; flex-direction: column; gap: 2px; min-height: 86px; padding: 4px; overflow: hidden; background: var(--surface); cursor: pointer; }
+/* the month */
+.cl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; min-height: 0; overflow: auto; background: var(--border); }
+.cl-wd { padding: 6px 8px; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; }
+.cl-cell { display: flex; flex-direction: column; gap: 3px; min-height: 90px; padding: 4px; overflow: hidden; background: var(--surface); cursor: pointer; }
 .cl-cell:hover { background: color-mix(in srgb, var(--hover) 60%, var(--surface)); }
-.cl-cell.other { background: var(--panel); color: var(--muted); }
-.cl-cell.today .cl-cell-num { background: var(--accent); color: var(--accent-fg); }
-.cl-cell-num { align-self: flex-start; min-width: 24px; height: 22px; padding: 0 4px; border: 0; background: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cl-cell-task { padding: 1px 4px; overflow: hidden; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-left: 3px solid var(--accent); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
-.cl-cell-task.s-done { opacity: 0.55; border-left-color: var(--ok); }
-.cl-cell-more { color: var(--muted); font-size: 11px; }
+.cl-cell.other { background: var(--panel); }
+.cl-cell.other .cl-num { color: var(--muted); }
+.cl-cell.today .cl-num { background: var(--accent); color: var(--accent-fg); }
+.cl-cell.cl-drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.cl-num { align-self: flex-start; min-width: 22px; padding: 1px 4px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.cl-cell-tasks { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden auto; }
 
-/* phones: no side list (a task gets its time in its dialog), the bar wraps */
+/* phones: the month only (a task gets its day in its dialog) */
 @media (max-width: 600px) {
   .cl-main { grid-template-columns: minmax(0, 1fr); }
-  .cl-side { display: none; }
+  .cl-side, .cl-hint { display: none; }
   .cl-bar { padding: 6px 10px; }
-  .cl-nav { flex-basis: 100%; }
-  .cl-title { flex: 1; }
-  .cl-body { grid-template-columns: 44px minmax(0, 1fr); }
-  .cl-head { grid-template-columns: 44px minmax(0, 1fr) !important; }
-  #app-calendar[data-view="week"] .cl-head, #app-calendar[data-view="week"] .cl-body { min-width: 640px; }
-  #app-calendar[data-view="week"] .cl-head { grid-template-columns: 44px repeat(7, minmax(0, 1fr)) !important; }
   .cl-cell { min-height: 64px; padding: 2px; }
-  .cl-cell-task { font-size: 10px; padding: 0 2px; }
+  .cl-chip { padding: 1px 3px; font-size: 10px; }
 }

@@ -11,9 +11,14 @@
 /* the goal filter, when there are goals */
 .bd-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
 .bd-bar select { height: 28px; max-width: 260px; }
-.bd-when { display: grid; grid-template-columns: auto minmax(0, 7.5em) minmax(0, 4.5em) auto minmax(0, 4.5em) 28px; align-items: center; gap: 6px; }
-.bd-when input { height: 28px; padding: 0 6px; font-family: var(--mono); font-size: 12px; }
-.bd-when button { height: 28px; padding: 0; }
+/* the task's day: our YYYY-MM-DD field, the system date picker beside it (a hidden date input's showPicker) */
+.bd-when { display: grid; grid-template-columns: auto minmax(0, 9em) 32px 32px; align-items: center; gap: 6px; }
+.bd-when input { height: 32px; padding: 0 8px; font-family: var(--mono); font-size: 13px; }
+.bd-when button { display: grid; place-items: center; height: 32px; padding: 0; }
+.bd-pick-sys { position: relative; }
+.bd-pick-sys button { width: 32px; }
+.bd-pick-sys svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.bd-pick-sys input { position: absolute; left: 0; bottom: 0; width: 32px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .bd-when-meta { color: var(--accent); }
 .bd-fields { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .bd-fields select { max-width: 240px; }

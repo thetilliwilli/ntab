@@ -134,25 +134,15 @@
 
   <main class="app" id="app-calendar" hidden>
     <div class="cl-bar">
-      <div class="cl-nav">
-        <button type="button" id="cl-prev" title="Earlier">‹</button>
-        <button type="button" id="cl-today">Today</button>
-        <button type="button" id="cl-next" title="Later">›</button>
-        <span class="cl-title" id="cl-title"></span>
-      </div>
-      <div class="seg cl-views" id="cl-views" role="group" aria-label="View">
-        <button type="button" data-view="day">Day</button>
-        <button type="button" data-view="week">Week</button>
-        <button type="button" data-view="month">Month</button>
-      </div>
-      <label class="check" title="The routine behind the tasks"><input type="checkbox" id="cl-plan" checked> Routine</label>
-      <label class="check" title="The tracker's activities on the right edge of a day"><input type="checkbox" id="cl-fact" checked> Tracker</label>
-      <span class="msg" id="cl-notify-msg"></span>
-      <button type="button" id="cl-notify" title="A notification when a task starts (while an NTab page is open)">🔕 Notify: off</button>
+      <button type="button" id="cl-prev" title="Previous month">‹</button>
+      <button type="button" id="cl-today">Today</button>
+      <button type="button" id="cl-next" title="Next month">›</button>
+      <span class="cl-title" id="cl-title"></span>
+      <span class="muted cl-hint">Drag tasks onto days</span>
     </div>
     <div class="cl-main" id="cl-main">
-      <aside class="cl-side" id="cl-side" aria-label="Tasks without a time"></aside>
-      <div class="cl-grid" id="cl-grid"></div>
+      <aside class="cl-side" id="cl-side" aria-label="Tasks without a date"></aside>
+      <div class="cl-month" id="cl-month"></div>
     </div>
   </main>
 
@@ -264,7 +254,7 @@
       <button class="bnav-btn ctx" id="tr-edit" data-for="tracker" title="Rename, reorder or archive event types" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Types</span></button>
       <button class="bnav-btn ctx" id="bd-new" data-for="board" title="New task" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       <button class="bnav-btn ctx" id="rt-new" data-for="routine" title="New block" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
-      <button class="bnav-btn ctx" id="cl-new" data-for="calendar" title="New task in the calendar (the next full hour)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+      <button class="bnav-btn ctx" id="cl-new" data-for="calendar" title="New task for today" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       <button class="bnav-btn ctx" id="gl-new" data-for="goals" title="New top-level goal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
     </div>
   </nav>
@@ -527,13 +517,14 @@
           <label class="check">Status <select id="bd-status" aria-label="Status"></select></label>
           <label class="check">Goal <select id="bd-goal" aria-label="Goal"></select></label>
         </div>
-        <div class="bd-when" role="group" aria-label="Time in the calendar">
-          <span class="check">When</span>
-          <input id="bd-date" placeholder="YYYY-MM-DD" aria-label="Date" autocomplete="off" inputmode="numeric">
-          <input id="bd-from" placeholder="HH:MM" aria-label="From" autocomplete="off" inputmode="numeric">
-          <span class="muted">–</span>
-          <input id="bd-to" placeholder="HH:MM" aria-label="To" autocomplete="off" inputmode="numeric">
-          <button type="button" id="bd-when-clear" title="No time (out of the calendar)">×</button>
+        <div class="bd-when" role="group" aria-label="Day in the calendar">
+          <span class="check">Date</span>
+          <input id="bd-date" placeholder="YYYY-MM-DD" aria-label="Date in the calendar" autocomplete="off" inputmode="numeric" spellcheck="false">
+          <span class="bd-pick-sys">
+            <button type="button" id="bd-date-pick" title="Pick a date" aria-label="Pick a date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4"/></svg></button>
+            <input type="date" id="bd-date-sys" tabindex="-1" aria-hidden="true">
+          </span>
+          <button type="button" id="bd-when-clear" title="No date (out of the calendar)">×</button>
         </div>
       </div>
       <div class="dlg-foot">
