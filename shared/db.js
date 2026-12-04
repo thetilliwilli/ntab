@@ -14,6 +14,12 @@
  *   trackerEntries  { id, typeId, at, endAt?, updatedAt }
  *                     an event has no endAt; an activity has endAt: null while it runs, the end time when finished
  *   tasks           { id, name, description, status: "new" | "planned" | "work" | "hold" | "done", rank, createdAt, updatedAt }
+ *   goals           { id, name, description, parentId, rank, kind, options, doneAt, createdAt, updatedAt }
+ *                     a tree: parentId null = top level, rank orders the siblings; doneAt: null or when it was marked
+ *                     done. kind = how it is measured (apps/goals/model.js), with its options:
+ *                     "check" {}  done or not;  "number" { start, current, target, unit }  the current value typed in;
+ *                     "tasks" {}  the share of its tasks done;  "children" {}  the average of its subgoals;
+ *                     "tracker" { typeId, measure: "count" | "minutes", op: "max" | "min", value, period: "day" | "week" }
  *   actions         { id, name, icon, rank, kind, options, updatedAt }
  *                     icon: an uploaded image (data URL) or null (automatic). kinds and their options:
  *                     "open" { url, newTab }  url "#/<app id>" opens an app, anything else is a web address
@@ -29,6 +35,7 @@
  *                     "backup"  { lastExportAt, remindAt }
  *                     "sync"    { url, serverId, lastRev, paused }  the sync server (shared/sync.js); url has the token
  *                     "start"   { value }  the screen a page load opens: "auto" (none = auto), "home" or an app id
+ *                     "nav"     { hidden }  ids of the apps not shown in the bottom navigation (none = all shown)
  *   outbox          { id, store, updatedAt, deleted }  a record changed (or deleted) here that the server hasn't got
  *                     yet; kept only while a sync server is set (device "sync" has a url)
  *
@@ -41,7 +48,7 @@ import { SYNCED, DEVICE_IDS, defaultActions, nextRank } from "./model.js";
 
 export const STORES = SYNCED;
 const NAME = "ntab2";
-const VERSION = 1;
+const VERSION = 2; // 2: the store "goals"
 const DAY = 864e5;
 
 const bc = new BroadcastChannel("ntab-db");
@@ -62,9 +69,10 @@ const req = (r) =>
 function open() {
   opening ??= new Promise((resolve, reject) => {
     const r = indexedDB.open(NAME, VERSION);
-    r.onupgradeneeded = () => {
-      for (const name of [...STORES, "device", "outbox"]) r.result.createObjectStore(name, { keyPath: "id" });
-      seed(r.transaction);
+    r.onupgradeneeded = (e) => {
+      // stores come with the versions (2: goals); a store added later is created empty, nothing else changes
+      for (const name of [...STORES, "device", "outbox"]) if (!r.result.objectStoreNames.contains(name)) r.result.createObjectStore(name, { keyPath: "id" });
+      if (e.oldVersion === 0) seed(r.transaction);
     };
     r.onsuccess = () => {
       navigator.storage?.persist?.().catch(() => {}); // ask the browser not to evict the data when disk space runs low

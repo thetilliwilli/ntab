@@ -5,7 +5,7 @@
    the origin (thetilliwilli.github.io) is shared with other Pages sites: only our own "ntab-" caches are touched */
 
 // generated: start
-const VERSION = "21b9265b3621";
+const VERSION = "c90a3b9ae0da";
 const FILES = [
   "./",
   "index.html",
@@ -15,6 +15,9 @@ const FILES = [
   "apps/board/board.css",
   "apps/board/index.js",
   "apps/board/model.js",
+  "apps/goals/goals.css",
+  "apps/goals/index.js",
+  "apps/goals/model.js",
   "apps/notes/dialogs.js",
   "apps/notes/editor.js",
   "apps/notes/index.js",

@@ -267,4 +267,7 @@
   .backup-bar { width: calc(100% - 20px); margin: 10px auto 0; flex-wrap: wrap; }
   .data-row { grid-template-columns: 1fr; gap: 4px; }
   .sync-line { flex-wrap: wrap; }
+  /* the bottom bar: icons only (up to 8 screens must fit), the screen in front is lit */
+  .bnav-btn span { display: none; }
+  .bnav-btn svg { width: 24px; height: 24px; }
 }

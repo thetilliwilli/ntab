@@ -17,12 +17,7 @@ Plans and ideas that are not decided rules yet (those live in CLAUDE.md). Remove
 Links between apps are fields in the records themselves (no link store); every link shown is a jump to the other
 record (a task's goal chip opens the goal, a goal lists its tasks).
 
-1. **Goals** (`goals` store): a tree with any depth, every node is a goal (`parentId`, `rank` among siblings); the
-   user decides what a node means (an area like "Health", a goal, a stage). No graph, no "focus" goals for now.
-   Each goal has a way to measure it (`kind` + `options`): manual check (done or not), a number (start → target, the
-   current value typed in: "subscribers 4 200 / 10 000"), linked tasks (share done), a tracker rule (a type, count
-   or minutes, per day or week, ≤ or ≥ a value: "🚬 ≤ 0 a day", with a strip of days met / missed), its subgoals
-   (their average). Screen: the tree on the left, the chosen goal's details on the right (a phone: one at a time).
+1. **Goals**: done (decisions in CLAUDE.md).
 2. **Links**: a task has `goalId` (chosen in the task dialog, a chip on the card, a filter on the board); a goal
    shows its tasks and "+ Task".
 3. **Routine**: one week template, 7 columns × 24 h of blocks (name, icon, start, length, color; optional tracker
@@ -36,5 +31,4 @@ record (a task's goal chip opens the goal, a goal lists its tasks).
    list of tasks without a time to drag in; overlays: the routine (the plan) and tracker activities (what happened).
    Done tasks stay, crossed out. Notifications at a task's start, while a page is open.
 
-Navigation for 8 screens (the user's choice): Settings chooses which apps show in the bottom bar (Action and
-Settings always), and on phones the bar shows icons without labels.
+Navigation for 8 screens: done (Settings → Navigation, icons only on phones).

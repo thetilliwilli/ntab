@@ -6,7 +6,8 @@ screen of large action tiles and a navigation bar at the bottom. Actions are lin
 - **Note** (notes) — a tabbed plain-text notepad (think Notepad++), saved as you type, open tabs survive restarts;
 - **Track** (tracker) — tap a tile to log that something happened (smoked, workout, called mom…), or start an
   activity that runs until you finish it;
-- **Task** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done.
+- **Task** (board) — a kanban board: tasks in New / Planned / Work / Hold / Done;
+- **Goal** (goals) — your life goals as a tree (areas, goals, stages, any depth), each measured its own way.
 
 All data lives in the browser (IndexedDB) and works offline; your own small server can sync it between your devices
 in real time (optional, see [Sync server](#sync-server)); a backup is one JSON file. No dependencies, no build step.
@@ -43,14 +44,16 @@ open it in any browser, or install it as an app (the install icon in Chrome's ad
 
 ## Home screen and navigation
 
-The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Task**, **Settings** (the lit one is in
+The bar at the bottom switches screens: **Action** (the home screen with the action tiles), **Note**, **Track**, **Task**, **Goal**, **Settings** (the lit one is in
 front; a dot on Settings shows the sync state: green = synced, red = the sync server can't be reached). After a
 separator come the buttons of the screen in front: **Edit** (the actions editor) on Action, **Types** in the tracker,
-**New** on the board. An app also opens from its home tile.
+**New** on the board and in goals. An app also opens from its home tile. On a phone the bar shows icons only.
+**Settings → Navigation** hides apps from the bar on this device (Action and Settings always stay; a hidden app still
+opens from a tile).
 
 Every new tab, reload and browser restart opens the start screen of this device (**Settings → Start screen**):
-**Auto** (the default) is the tracker on a touch screen (a phone) and home otherwise; or always Action, Note, Track or
-Task. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
+**Auto** (the default) is the tracker on a touch screen (a phone) and home otherwise; or always Action, Note, Track,
+Task or Goal. With Action, notes never appear on screen by themselves (handy when sharing the screen). The choice is kept in this
 browser only (device record "start"). The address shows the screen as a route (`#/notes`); switching screens replaces
 it instead of adding browser history, and a route in the address on load is dropped for the start screen. **Settings → About** shows the version
 (`manifest.json`; the web version adds its build, the id of the cached file set, so you can tell whether a phone has
@@ -63,7 +66,7 @@ One IndexedDB database, `ntab2` (data model 2); the model (stores and fields) is
 `shared/db.js`. The same rules everywhere: every record of every store has a uuid `id` and `updatedAt` (its last
 change), labels are `name`, times are milliseconds in `…At` fields, order is a numeric `rank` (fractional: moving a
 record changes only that record), the sort of a record is `kind`. Synced and backed up: `notes`, `trackerTypes`,
-`trackerEntries`, `tasks`, `actions`, `settings` (one record per setting); this browser only: `device` (the open note
+`trackerEntries`, `tasks`, `actions`, `settings` (one record per setting), `goals`; this browser only: `device` (the open note
 tabs, the backup reminder, the sync server) and `outbox` (changes the sync server hasn't got yet). Every write is one
 transaction, and every page of the browser hears about it (BroadcastChannel), so open pages stay in sync.
 
@@ -71,7 +74,7 @@ transaction, and every page of the browser hears about it (BroadcastChannel), so
 
 - **Sync server** — see [Sync server](#sync-server).
 - **Export backup** downloads `ntab-backup-YYYY-MM-DD.json`:
-  `{ "app": "ntab", "format": 2, "exportedAt": …, "data": { notes, trackerTypes, trackerEntries, tasks, actions, settings } }`
+  `{ "app": "ntab", "format": 2, "exportedAt": …, "data": { notes, trackerTypes, trackerEntries, tasks, actions, settings, goals } }`
 - **Import backup…** checks the file and adds what this browser doesn't have yet (by id): nothing is deleted or
   changed, a record that is here already stays as it is (the untouched default actions give way to the backup's). To
   restore a backup exactly: **Delete all data…**, then import it. Backups of NTab 2.2 (format 1): see
@@ -205,6 +208,26 @@ saves it and puts a copy right after it, open for editing. Drag cards between an
 anywhere on a card, a finger by its `⋮⋮` handle). A move changes only the moved card: its `rank` goes between its new
 neighbours.
 
+## Goals
+
+A tree of goals of any depth: every node is a goal, and you decide what it stands for — an area of life ("Health"),
+a goal ("10k subscribers"), a stage of a bigger one. **New** in the navigation adds a top-level goal; a chosen goal
+has **Edit**, **+ Subgoal**, **Mark done** / **Reopen**, **↑ ↓** (its place among its siblings) and **Delete** (with
+its subgoals, after a confirm). **Under** in the edit dialog moves it to another parent. `▾` / `▸` folds a branch.
+
+How a goal is measured (**Measured by**):
+
+- **Done or not** — you mark it done;
+- **A number** — start, now and target ("subscribers 4 200 / 10 000", or 90 → 80 kg): type the current value in
+  whenever it changes;
+- **Its tasks** — the share of the tasks linked to it that are done;
+- **A tracker rule** — a tracker type, times or minutes, at most or at least, a day or a week ("🚬 at most ×0 a
+  day", "🏋️ at least ×3 a week"): a cell per day (week) since the type was created, met / missed, the current one
+  open; the progress is the share met over the last 14 days (8 weeks);
+- **Its subgoals** — their average.
+
+Any goal marked done counts as 100%. On a phone the tree and a goal show one at a time (**‹ Goals** goes back).
+
 ## Actions
 
 One list drives the home tiles, in its order. The dashed **+ Add** tile at the end
@@ -305,10 +328,11 @@ Sources are plain ES modules, split by role:
   `editor.js`, `tabbar.js`, `dialogs.js`
 - `apps/tracker/` — `index.js` (UI), `model.js` (types, entries, activities)
 - `apps/board/` — `index.js` (UI, drag and drop), `model.js` (tasks)
+- `apps/goals/` — `index.js` (UI: tree, details, edit dialog), `model.js` (the tree, the measures)
 - `server/ntab-server.mjs` — the sync server (see Sync server); not part of the package or the web version
 - `scripts/migrate-backup.mjs` — 2.2 backups (format 1) to one backup of format 2
 - `scripts/tracker-csv.mjs` — the tracker log from a backup as CSV (one row per entry, for BI): `node scripts/tracker-csv.mjs backup.json -o tracker.csv`
 - `store/`, `scripts/release.mjs` — store listing sources and the release builder
-- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, notes, tracker, board, data, request,
+- `test/` — headless Chrome harness (`chrome.*` stub, CDP helpers; smoke, notes, tracker, board, goals, data, request,
   sync, web and real-extension tests);
   not part of the package

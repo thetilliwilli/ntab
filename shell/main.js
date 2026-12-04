@@ -47,6 +47,26 @@ onSeg("set-start", (value) => {
 });
 db.onChange(({ store }) => store === "device" && startPref().then((v) => markSeg("set-start", v), console.error));
 
+/* ---------- navigation (this device): the apps hidden from the bottom bar ---------- */
+
+const navHidden = async () => (await db.getDevice("nav"))?.hidden ?? [];
+
+function applyNav(hidden) {
+  for (const b of $("bnav").querySelectorAll(".bnav-btn[data-view]")) b.hidden = hidden.includes(b.dataset.view);
+  for (const b of $("set-nav").querySelectorAll("button")) {
+    b.classList.toggle("on", !hidden.includes(b.dataset.value));
+    b.setAttribute("aria-pressed", !hidden.includes(b.dataset.value));
+  }
+}
+
+onSeg("set-nav", (id) =>
+  db.updateDevice("nav", (r) => {
+    const hidden = r?.hidden ?? [];
+    return { hidden: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id] };
+  }).catch(console.error),
+);
+db.onChange(({ store }) => store === "device" && navHidden().then(applyNav, console.error));
+
 /* ---------- about (Settings): the version (manifest.json) and, on the web, the build (the cache of sw.js the page came
    from) ---------- */
 
@@ -121,8 +141,9 @@ initActionForm();
 initRequestDialog();
 initUpdate();
 initData({ flush: () => Promise.all([...started.keys()].map((a) => a.flush?.())) });
-const [pref] = await Promise.all([startPref().catch(() => "auto"), settings.loadSettings()]);
+const [pref, hidden] = await Promise.all([startPref().catch(() => "auto"), navHidden().catch(() => []), settings.loadSettings()]);
 markSeg("set-start", pref);
+applyNav(hidden);
 setView(resolveStart(pref));
 initActions().catch(console.error);
 showVersion();

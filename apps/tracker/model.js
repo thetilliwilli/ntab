@@ -34,6 +34,7 @@ db.onChange(({ store }) => started && (store === "trackerTypes" || store === "tr
 
 /* activities that run now, oldest first */
 export const entryCount = () => entries.length;
+export const getEntries = () => entries; // by start time
 export const running = () => entries.filter((e) => e.endAt === null);
 export const isRunning = (typeId) => entries.some((e) => e.typeId === typeId && e.endAt === null);
 

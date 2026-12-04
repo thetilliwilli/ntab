@@ -2,7 +2,7 @@
    fixed ids, the default actions and ranks. no browser APIs here (node imports it too) */
 
 /* the stores that are synced and go into backups (the others: "device", "outbox" stay in this browser) */
-export const SYNCED = ["notes", "trackerTypes", "trackerEntries", "tasks", "actions", "settings"];
+export const SYNCED = ["notes", "trackerTypes", "trackerEntries", "tasks", "actions", "settings", "goals"];
 
 /* the actions of a first start. fixed ids: every device has the same records, so they never come twice.
    updatedAt 0 = untouched: they give way to the actions of a server or a backup (shared/db.js merge) */
@@ -31,6 +31,7 @@ export const DEVICE_IDS = {
   backup: "3a5add83-bf91-4fa2-bbb4-4952c23cd93b",
   sync: "b73a518a-ce08-4ebe-83fa-45692c84f147",
   start: "922dc70d-3be6-4fe2-8634-96370c3d05c1", // the start screen of this device { value: "auto" | "home" | <app id> }
+  nav: "5c0f7d1e-6a4b-4c38-9f62-2d8e1b7a9c40", // the apps hidden from the bottom navigation on this device { hidden: [<app id>] }
 };
 
 /* ---------- ranks ---------- */

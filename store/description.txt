@@ -1,4 +1,4 @@
-Every new tab opens a clean home screen with your favorite sites and three small tools: a fast plain-text notepad with tabs (like Notepad++), an activity tracker and a task board.
+Every new tab opens a clean home screen with your favorite sites and four small tools: a fast plain-text notepad with tabs (like Notepad++), an activity tracker, a task board and your life goals.
 
 Everything is saved in your browser as you type, nothing to set up. Export a backup to one JSON file whenever you like; NTab reminds you once a week. Want the same data on your laptop and your phone? Run the small sync server from the GitHub repository and connect them.
 
@@ -40,6 +40,11 @@ TRACKER
 • Day log: start, duration, name in one row on every screen; tap a row to fix its start and finish (always YYYY-MM-DD and 24-hour time); delete, undo; an activity that runs past midnight shows on every day it covers, one still running from yesterday stays on top
 • Clear the whole log in one go, your event types stay
 
+GOALS
+• Your life goals as a tree: areas, goals and stages, as deep as you like
+• Measure each goal its own way: done or not, a number (4 200 / 10 000 subscribers), its tasks, a tracker rule (smoked at most 0 times a day), or its subgoals
+• A tracker rule shows each day met or missed
+
 TASK BOARD
 • Columns New, Planned, Work, Hold, Done
 • Tasks with a name and a description
@@ -68,6 +73,8 @@ PRIVACY
 • One permission: "favicon", to show site icons from Chrome's local cache. Access to a site is asked only when one of your request tiles needs it, for that site only
 
 WHAT'S NEW
+• Goals: a tree of your life goals, each with its own measure
+• Choose which apps show in the bottom bar; icons only on a phone
 • Tracker: an activity that runs over several days shows in the log of each of them; one you forgot to finish stays on top
 • Notes: a named note closes without asking for its name again; Rename in the tab menu
 • Navigation bar at the bottom instead of the sidebar, made for phones too; Settings with the start screen and the theme

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="apps/notes/notes.css">
   <link rel="stylesheet" href="apps/tracker/tracker.css">
   <link rel="stylesheet" href="apps/board/board.css">
+  <link rel="stylesheet" href="apps/goals/goals.css">
   <script src="shell/theme.js"></script>
 </head>
 <body>
@@ -105,6 +106,11 @@
     </div>
   </main>
 
+  <main class="app" id="app-goals" hidden>
+    <div class="gl-tree" id="gl-tree" role="tree" aria-label="Goals"></div>
+    <div class="gl-detail" id="gl-detail"></div>
+  </main>
+
   <!-- ===== settings ===== -->
   <section class="settings" id="settings" aria-label="Settings" hidden>
     <div class="set-box">
@@ -116,8 +122,19 @@
           <button type="button" data-value="notes">Note</button>
           <button type="button" data-value="tracker">Track</button>
           <button type="button" data-value="board">Task</button>
+          <button type="button" data-value="goals">Goal</button>
         </div>
         <span class="muted set-hint">What a new tab, a reload or a restart opens. Auto: Track on a touch screen (a phone), Action otherwise.</span>
+      </div>
+      <div class="set-grp">
+        <h2>Navigation <span class="muted">· this device</span></h2>
+        <div class="seg set-seg" id="set-nav" role="group" aria-label="Apps in the navigation">
+          <button type="button" data-value="notes" aria-pressed="true">Note</button>
+          <button type="button" data-value="tracker" aria-pressed="true">Track</button>
+          <button type="button" data-value="board" aria-pressed="true">Task</button>
+          <button type="button" data-value="goals" aria-pressed="true">Goal</button>
+        </div>
+        <span class="muted set-hint">The apps shown in the bottom bar (click to show or hide). Action and Settings are always there; a hidden app still opens from a tile.</span>
       </div>
       <div class="set-grp">
         <h2>Theme</h2>
@@ -130,7 +147,7 @@
       <div class="set-grp data-body">
         <h2>Data</h2>
         <p class="muted">Everything is kept in this browser, and on your sync server when one is set. A backup is one
-          JSON file with all notes, tracker, board, actions and settings.</p>
+          JSON file with all notes, tracker, board, goals, actions and settings.</p>
         <form class="sync" id="sync-form" autocomplete="off">
           <label for="sync-url">Sync server</label>
           <div class="sync-line">
@@ -188,12 +205,14 @@
     <button class="bnav-btn" data-view="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3h13v18h-13zM9 8h6M9 12h6M9 16h4"/></svg><span>Note</span></button>
     <button class="bnav-btn" data-view="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>Track</span></button>
     <button class="bnav-btn" data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM9.2 4.5v15M14.8 4.5v15"/></svg><span>Task</span></button>
+    <button class="bnav-btn" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg><span>Goal</span></button>
     <button class="bnav-btn" data-view="settings" id="nav-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 17h17"/><path class="knob" d="M13 4.5h4v5h-4zM7 14.5h4v5H7z"/></svg><span>Settings</span></button>
     <span class="bnav-sep"></span>
     <div class="bnav-ctx" id="bnav-ctx"><!-- a fixed slot: the bar never moves when its button changes -->
       <button class="bnav-btn ctx" id="links-edit" data-for="home" title="Edit actions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Edit</span></button>
       <button class="bnav-btn ctx" id="tr-edit" data-for="tracker" title="Rename, reorder or archive event types" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Types</span></button>
       <button class="bnav-btn ctx" id="bd-new" data-for="board" title="New task" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+      <button class="bnav-btn ctx" id="gl-new" data-for="goals" title="New top-level goal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
     </div>
   </nav>
 
@@ -458,6 +477,40 @@
         <button type="button" id="bd-clone" title="Save this task and add a copy right after it (to split it: finish one part, keep the other)">Clone</button>
         <span id="bd-task-msg" class="msg"></span>
         <button type="button" id="bd-task-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="gl-edit" class="dlg dlg-narrow">
+    <form method="dialog" id="gl-form">
+      <div class="dlg-head">
+        <h2 id="gl-edit-title">Goal</h2>
+        <button type="button" id="gl-edit-x" class="dlg-x" title="Close">×</button>
+      </div>
+      <div class="dlg-body gl-form">
+        <input id="gl-name" class="gl-name-in" placeholder="Name" aria-label="Goal name" autocomplete="off" spellcheck="false">
+        <textarea id="gl-desc" class="gl-desc-in" placeholder="Description: why, what it means (Ctrl+Enter saves)" aria-label="Description" spellcheck="false"></textarea>
+        <label class="gl-field">Under <select id="gl-parent" aria-label="Parent goal"></select></label>
+        <label class="gl-field">Measured by <select id="gl-kind" aria-label="How it is measured"></select></label>
+        <div class="gl-opts" id="gl-opt-number" hidden>
+          <label>Start <input id="gl-start" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Now <input id="gl-current" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Target <input id="gl-target" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Unit <input id="gl-unit" type="text" placeholder="subscribers" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="gl-opts gl-opts-rule" id="gl-opt-tracker" hidden>
+          <select id="gl-type" aria-label="Tracker type"></select>
+          <select id="gl-op" aria-label="At most or at least"><option value="max">at most</option><option value="min">at least</option></select>
+          <input id="gl-value" type="text" inputmode="numeric" aria-label="Value" autocomplete="off">
+          <select id="gl-measure" aria-label="Times or minutes"><option value="count">times</option><option value="minutes">minutes</option></select>
+          <select id="gl-period" aria-label="Period"><option value="day">a day</option><option value="week">a week</option></select>
+        </div>
+        <span class="muted gl-kind-hint" id="gl-kind-hint"></span>
+      </div>
+      <div class="dlg-foot">
+        <span id="gl-edit-msg" class="msg"></span>
+        <button type="button" id="gl-edit-cancel">Cancel</button>
         <button type="submit" class="primary">Save</button>
       </div>
     </form>

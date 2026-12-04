@@ -1,0 +1,106 @@
+/* the Goals app: the tree on the left, the chosen goal on the right; a phone shows one of them at a time */
+
+#app-goals {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+/* ---------- tree ---------- */
+
+.gl-tree { min-height: 0; overflow: hidden auto; padding: 8px 0; background: var(--panel); border-right: 1px solid var(--border); }
+
+.gl-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 56px 3em;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding-right: 10px;
+  cursor: pointer;
+}
+
+.gl-row:hover { background: var(--hover); }
+.gl-row.on { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+.gl-row:focus-visible, .gl-sub:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.gl-tog { width: 22px; height: 26px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.gl-tog:disabled { cursor: default; }
+.gl-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-row.done .gl-row-name, .gl-sub.done .gl-row-name { color: var(--muted); text-decoration: line-through; }
+.gl-pct { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.gl-row .gl-bar { grid-column: 3; }
+.gl-row .gl-pct { grid-column: 4; }
+
+/* a progress bar: the share filled */
+.gl-bar { position: relative; display: block; height: 6px; background: var(--border); }
+.gl-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.gl-bar.big { height: 12px; }
+.done .gl-bar i { background: var(--ok); }
+
+.gl-empty { display: grid; gap: 12px; justify-items: start; padding: 16px; }
+.gl-empty p { margin: 0; color: var(--muted); }
+
+/* ---------- details ---------- */
+
+.gl-detail { min-height: 0; overflow: hidden auto; padding: 16px 20px 24px; }
+.gl-detail > * { max-width: 760px; }
+.gl-back { display: none; }
+.gl-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; }
+.gl-path button { height: 22px; padding: 0 4px; border: 0; background: none; color: var(--accent); }
+.gl-path button:hover { text-decoration: underline; }
+.gl-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 10px; }
+.gl-title h2 { margin: 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.gl-badge { padding: 2px 8px; background: var(--ok); color: #fff; font-size: 12px; }
+.gl-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-tools button { height: 30px; padding: 0 12px; }
+.gl-del { color: var(--danger); }
+.gl-del:hover { background: var(--danger); color: #fff; }
+.gl-desc { margin: 14px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+.gl-sec { display: grid; gap: 8px; margin-top: 18px; padding: 12px; background: var(--surface); border: 1px solid var(--border); }
+.gl-sec h3 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.gl-prog { display: grid; grid-template-columns: minmax(0, 1fr) 3.5em; align-items: center; gap: 10px; }
+.gl-prog .gl-pct { font-size: 15px; font-weight: 600; color: var(--fg); }
+.gl-prog-text { color: var(--muted); }
+.gl-set { display: flex; align-items: center; gap: 8px; }
+.gl-set input { width: 140px; height: 30px; padding: 0 8px; }
+.gl-set button { height: 30px; padding: 0 14px; }
+.gl-rule { font-weight: 600; }
+
+/* a tracker rule: one cell per day (or week), met / missed / the current one */
+.gl-strip { display: flex; flex-wrap: wrap; gap: 3px; }
+.gl-cell { display: grid; place-items: center; width: 34px; height: 30px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.gl-cell.met { background: color-mix(in srgb, var(--ok) 25%, var(--surface)); border-color: var(--ok); color: var(--fg); }
+.gl-cell.missed { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); border-color: var(--danger); color: var(--fg); }
+.gl-cell.open { border: 1px dashed var(--border-strong); }
+
+.gl-sub { display: grid; grid-template-columns: minmax(0, 1fr) 80px 3em; align-items: center; gap: 10px; min-height: 32px; padding: 0 6px; cursor: pointer; border-bottom: 1px solid var(--border); }
+.gl-sub:last-child { border-bottom: 0; }
+.gl-sub:hover { background: var(--hover); }
+
+/* ---------- edit dialog ---------- */
+
+.gl-form { display: flex; flex-direction: column; gap: 10px; }
+.gl-name-in { height: 32px; padding: 0 8px; font-weight: 600; }
+.gl-desc-in { min-height: 90px; padding: 8px; resize: vertical; background: var(--surface); border: 1px solid var(--border); }
+.gl-field { display: grid; grid-template-columns: 7em minmax(0, 1fr); align-items: center; gap: 8px; }
+.gl-field select, .gl-opts select, .gl-opts input { height: 30px; min-width: 0; }
+.gl-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.gl-opts label { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
+.gl-opts input { padding: 0 6px; }
+.gl-opts-rule { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) 4em minmax(0, 1.2fr) minmax(0, 1.2fr); }
+.gl-kind-hint { font-size: 12px; }
+
+/* phones: the tree, or the chosen goal with a way back */
+@media (max-width: 600px) {
+  #app-goals { grid-template-columns: minmax(0, 1fr); }
+  #app-goals.detail .gl-tree, #app-goals:not(.detail) .gl-detail { display: none; }
+  .gl-tree { border-right: 0; }
+  .gl-row { height: 44px; font-size: 15px; }
+  .gl-detail { padding: 10px 12px 20px; }
+  .gl-back { display: block; height: 32px; margin-bottom: 6px; padding: 0 10px; }
+  .gl-opts, .gl-opts-rule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gl-opts-rule select:first-child { grid-column: 1 / -1; }
+}
