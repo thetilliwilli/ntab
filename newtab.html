@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="apps/tracker/tracker.css">
   <link rel="stylesheet" href="apps/board/board.css">
   <link rel="stylesheet" href="apps/goals/goals.css">
+  <link rel="stylesheet" href="apps/routine/routine.css">
   <script src="shell/theme.js"></script>
 </head>
 <body>
@@ -114,6 +115,22 @@
     <div class="gl-detail" id="gl-detail"></div>
   </main>
 
+  <main class="app" id="app-routine" hidden>
+    <div class="rt-bar">
+      <div class="rt-now" id="rt-now" aria-live="polite"></div>
+      <span class="msg" id="rt-notify-msg"></span>
+      <button type="button" id="rt-notify" title="A notification when a block starts (while an NTab page is open)">🔕 Notify: off</button>
+    </div>
+    <div class="rt-tabs seg" id="rt-tabs" role="tablist" aria-label="Day"></div>
+    <div class="rt-week" id="rt-week">
+      <div class="rt-head" id="rt-head"></div>
+      <div class="rt-body">
+        <div class="rt-hours" aria-hidden="true"></div>
+        <div class="rt-cols" id="rt-cols"></div>
+      </div>
+    </div>
+  </main>
+
   <!-- ===== settings ===== -->
   <section class="settings" id="settings" aria-label="Settings" hidden>
     <div class="set-box">
@@ -126,6 +143,7 @@
           <button type="button" data-value="tracker">Track</button>
           <button type="button" data-value="board">Task</button>
           <button type="button" data-value="goals">Goal</button>
+          <button type="button" data-value="routine">Routine</button>
         </div>
         <span class="muted set-hint">What a new tab, a reload or a restart opens. Auto: Track on a touch screen (a phone), Action otherwise.</span>
       </div>
@@ -136,6 +154,7 @@
           <button type="button" data-value="tracker" aria-pressed="true">Track</button>
           <button type="button" data-value="board" aria-pressed="true">Task</button>
           <button type="button" data-value="goals" aria-pressed="true">Goal</button>
+          <button type="button" data-value="routine" aria-pressed="true">Routine</button>
         </div>
         <span class="muted set-hint">The apps shown in the bottom bar (click to show or hide). Action and Settings are always there; a hidden app still opens from a tile.</span>
       </div>
@@ -150,7 +169,7 @@
       <div class="set-grp data-body">
         <h2>Data</h2>
         <p class="muted">Everything is kept in this browser, and on your sync server when one is set. A backup is one
-          JSON file with all notes, tracker, board, goals, actions and settings.</p>
+          JSON file with all notes, tracker, board, goals, routine, actions and settings.</p>
         <form class="sync" id="sync-form" autocomplete="off">
           <label for="sync-url">Sync server</label>
           <div class="sync-line">
@@ -209,12 +228,14 @@
     <button class="bnav-btn" data-view="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>Track</span></button>
     <button class="bnav-btn" data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM9.2 4.5v15M14.8 4.5v15"/></svg><span>Task</span></button>
     <button class="bnav-btn" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg><span>Goal</span></button>
+    <button class="bnav-btn" data-view="routine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM7 9h6M7 12.5h10M7 16h4"/></svg><span>Routine</span></button>
     <button class="bnav-btn" data-view="settings" id="nav-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 17h17"/><path class="knob" d="M13 4.5h4v5h-4zM7 14.5h4v5H7z"/></svg><span>Settings</span></button>
     <span class="bnav-sep"></span>
     <div class="bnav-ctx" id="bnav-ctx"><!-- a fixed slot: the bar never moves when its button changes -->
       <button class="bnav-btn ctx" id="links-edit" data-for="home" title="Edit actions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Edit</span></button>
       <button class="bnav-btn ctx" id="tr-edit" data-for="tracker" title="Rename, reorder or archive event types" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Types</span></button>
       <button class="bnav-btn ctx" id="bd-new" data-for="board" title="New task" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+      <button class="bnav-btn ctx" id="rt-new" data-for="routine" title="New block" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       <button class="bnav-btn ctx" id="gl-new" data-for="goals" title="New top-level goal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
     </div>
   </nav>
@@ -518,6 +539,60 @@
         <span id="gl-edit-msg" class="msg"></span>
         <button type="button" id="gl-edit-cancel">Cancel</button>
         <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rt-edit" class="dlg dlg-narrow">
+    <form method="dialog" id="rt-form">
+      <div class="dlg-head">
+        <h2 id="rt-edit-title">Block</h2>
+        <button type="button" id="rt-edit-x" class="dlg-x" title="Close">×</button>
+      </div>
+      <div class="dlg-body rt-form">
+        <div class="rt-name-line">
+          <input id="rt-icon" class="rt-icon-in" placeholder="🙂" aria-label="Icon (an emoji)" maxlength="8" autocomplete="off">
+          <input id="rt-name" class="rt-name-in" placeholder="Name" aria-label="Name" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="rt-times">
+          <label>From <input id="rt-from" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off"></label>
+          <label>To <input id="rt-to" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off"></label>
+        </div>
+        <div class="rt-field">Days <div class="seg rt-days" id="rt-days" role="group" aria-label="Days"></div></div>
+        <span class="muted rt-hint" id="rt-days-hint"></span>
+        <div class="rt-field">Color <div class="rt-colors" id="rt-colors" role="group" aria-label="Color"></div></div>
+        <label class="rt-field">Tracker <select id="rt-type" aria-label="Tracker type that tells whether it was kept"></select></label>
+        <span class="muted rt-hint">With a tracker type, this week's blocks show whether they were kept (✓ / ✗).</span>
+        <div class="rt-field">Goal <div class="rt-goal-line"><select id="rt-goal" aria-label="Goal"></select><button type="button" id="rt-goal-open" title="Open the goal">◎</button></div></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" id="rt-del" class="rt-del">Delete</button>
+        <span id="rt-edit-msg" class="msg"></span>
+        <button type="button" id="rt-edit-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rt-copy" class="dlg dlg-narrow">
+    <form method="dialog" id="rt-copy-form">
+      <div class="dlg-head">
+        <h2 id="rt-copy-title">Copy</h2>
+        <button type="button" id="rt-copy-x" class="dlg-x" title="Close">×</button>
+      </div>
+      <div class="dlg-body rt-form">
+        <div class="rt-field">To <div class="seg rt-days" id="rt-copy-days" role="group" aria-label="Copy to"></div></div>
+        <div class="rt-quick">
+          <button type="button" id="rt-copy-workdays">Mon–Fri</button>
+          <button type="button" id="rt-copy-weekend">Sat, Sun</button>
+          <button type="button" id="rt-copy-all">Every day</button>
+        </div>
+        <span class="muted rt-hint">The blocks of the days picked are replaced by copies of this day's.</span>
+      </div>
+      <div class="dlg-foot">
+        <span id="rt-copy-msg" class="msg"></span>
+        <button type="button" id="rt-copy-cancel">Cancel</button>
+        <button type="submit" class="primary">Copy</button>
       </div>
     </form>
   </dialog>

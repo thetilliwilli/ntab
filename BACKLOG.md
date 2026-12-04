@@ -19,11 +19,8 @@ record (a task's goal chip opens the goal, a goal lists its tasks).
 
 1. **Goals**: done (decisions in CLAUDE.md).
 2. **Links** (task ↔ goal): done (CLAUDE.md).
-3. **Routine**: one week template, 7 columns × 24 h of blocks (name, icon, start, length, color; optional tracker
-   type and goal); different blocks per day; "copy day to…", blocks made for several days at once, drag to move and
-   resize (5 min steps). "Now: 🍳 Breakfast until 08:30, next 🏃 Exercise"; with a tracker type, whether the block
-   was kept. Notifications at the start of a block, only while an NTab page is open (the user tries whether it is
-   useful; outside of that would need `alarms` + `notifications` permissions).
+3. **Routine**: done (CLAUDE.md). Open: whether notifications while a page is open are enough (the user tries
+   it); the extension would need the `notifications` permission for them to be reliable.
 4. **Calendar**: its events are tasks with a time (`startAt`, `endAt`), no all-day items, no repeats (the routine is
    for that), no other kinds of events. Week (desktop), day (phone), month; click or drag on an empty place makes a
    task (it also appears in Task, status planned), drag to move and resize, a click opens the task dialog; a side

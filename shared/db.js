@@ -21,6 +21,10 @@
  *                     "check" {}  done or not;  "number" { start, current, target, unit }  the current value typed in;
  *                     "tasks" {}  the share of its tasks done;  "children" {}  the average of its subgoals;
  *                     "tracker" { typeId, measure: "count" | "minutes", op: "max" | "min", value, period: "day" | "week" }
+ *   routine         { id, name, icon, day, startMin, lengthMin, color, trackerTypeId, goalId, createdAt, updatedAt }
+ *                     a block of the week template: day 0 = Monday … 6 = Sunday, from startMin (minutes of the day)
+ *                     for lengthMin (5 minute steps); icon: an emoji or ""; color: a name of COLORS in
+ *                     apps/routine/model.js; trackerTypeId: the tracker type that tells whether it was kept
  *   actions         { id, name, icon, rank, kind, options, updatedAt }
  *                     icon: an uploaded image (data URL) or null (automatic). kinds and their options:
  *                     "open" { url, newTab }  url "#/<app id>" opens an app, anything else is a web address
@@ -36,6 +40,7 @@
  *                     "backup"  { lastExportAt, remindAt }
  *                     "sync"    { url, serverId, lastRev, paused }  the sync server (shared/sync.js); url has the token
  *                     "start"   { value }  the screen a page load opens: "auto" (none = auto), "home" or an app id
+ *                     "notify"  { routine }  notifications at the start of routine blocks (while a page is open)
  *                     "nav"     { hidden }  ids of the apps not shown in the bottom navigation (none = all shown)
  *   outbox          { id, store, updatedAt, deleted }  a record changed (or deleted) here that the server hasn't got
  *                     yet; kept only while a sync server is set (device "sync" has a url)
@@ -49,7 +54,7 @@ import { SYNCED, DEVICE_IDS, defaultActions, nextRank } from "./model.js";
 
 export const STORES = SYNCED;
 const NAME = "ntab2";
-const VERSION = 2; // 2: the store "goals"
+const VERSION = 3; // 2: the store "goals", 3: "routine"
 const DAY = 864e5;
 
 const bc = new BroadcastChannel("ntab-db");
@@ -71,7 +76,7 @@ function open() {
   opening ??= new Promise((resolve, reject) => {
     const r = indexedDB.open(NAME, VERSION);
     r.onupgradeneeded = (e) => {
-      // stores come with the versions (2: goals); a store added later is created empty, nothing else changes
+      // stores come with the versions (2: goals, 3: routine); a store added later is created empty, nothing else changes
       for (const name of [...STORES, "device", "outbox"]) if (!r.result.objectStoreNames.contains(name)) r.result.createObjectStore(name, { keyPath: "id" });
       if (e.oldVersion === 0) seed(r.transaction);
     };

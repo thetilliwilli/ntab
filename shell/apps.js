@@ -14,6 +14,7 @@ import notes from "../apps/notes/index.js";
 import tracker from "../apps/tracker/index.js";
 import board from "../apps/board/index.js";
 import goals from "../apps/goals/index.js";
+import routine from "../apps/routine/index.js";
 
-export const apps = [notes, tracker, board, goals];
+export const apps = [notes, tracker, board, goals, routine];
 export const appById = (id) => apps.find((a) => a.id === id);

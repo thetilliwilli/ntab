@@ -68,7 +68,7 @@ save/session model, and `shell/apps.js` for the app contract.
   version at once, on any screen (`platform.checkUpdate`); run `node scripts/sw.mjs`
   before every commit that changes app files. Web-only files stay out of the extension zip (`release.mjs`). Target:
   desktop and phones (the bottom navigation; Android only, iOS is not supported).
-- Apps: notes, tracker, board, goals (`apps/<id>/`, registered in `shell/apps.js`; routine and calendar are planned,
+- Apps: notes, tracker, board, goals, routine (`apps/<id>/`, registered in `shell/apps.js`; the calendar is planned,
   design in BACKLOG.md). The extension name stays
   "NTab: Notepad New Tab".
 - Tracker decisions: an entry is one record `{id, typeId, at, endAt?, updatedAt}` (event: no `endAt`; activity: `endAt` null
@@ -95,6 +95,15 @@ save/session model, and `shell/apps.js` for the app contract.
   8 weeks), subgoals (average). Mark done makes any goal 100%. Delete takes the subgoals too (confirm with the count).
   The tree on the left, the goal on the right; a phone shows one of them (‹ Goals back). Moving: ↑ ↓ among siblings,
   the "Under" field for another parent.
+- Routine: one week template (the user's choice: no variants like "vacation"), blocks `{day 0 = Monday, startMin,
+  lengthMin}` in 5 minute steps, a color from a fixed palette, an emoji icon, optional tracker type and goal. Overlaps
+  are allowed (side by side). The mouse draws a block on an empty place (a click = 30 min), drags it (also to another
+  day), drags its bottom edge; a tap on touch opens or makes one (times in the dialog). Picking more days in the dialog
+  makes copies; ⧉ on a day copies it to other days, replacing theirs. The bar: "Now: … until …, next …". With a tracker
+  type, this week's started blocks show ✓ / ✗ (an activity: half the block spent on it; an event: one logged within
+  it). Notifications at a block's start only while an NTab page is open (the user's choice to try it; one page sends
+  them, Web Lock `ntab-notify`; device record "notify"); the extension has no `notifications` permission, so it
+  depends on the browser allowing the page's notifications. A phone shows one day, picked by tabs.
 - Links between apps are fields in the records (no link store), each shown as a jump (`shared/link.js`: `openIn(app,
   arg)`, an app registers its opener with `onOpen`). A task has `goalId` (Goal in the task dialog; a chip on the card
   opens the goal; the board's Goal filter: all / no goal / a goal with its subgoals, shown when there are goals); a
@@ -109,16 +118,16 @@ save/session model, and `shell/apps.js` for the app contract.
   matching the default Chrome palette was offered and declined.
 - Start screen: every page load (new tab, reload, restart) opens the start screen of this device (Settings; the
   `device` record "start", not synced): "auto" (default) = the tracker on a touch screen (`pointer: coarse`, a phone),
-  home otherwise; or home / notes / tracker / board / goals (notes allowed too, the user's choice for uniformity; with home,
+  home otherwise; or home / notes / tracker / board / goals / routine (notes allowed too, the user's choice for uniformity; with home,
   notes never show by themselves when sharing the screen). Screens are hash routes (`#/notes`, `#/settings`),
   replaced, never added to history; a route in the address on load is dropped. An app loads its data when first
   opened on the page.
 - Names shown (the user's choice: the home screen is the Action app among the others): Action (home), Note (notes),
-  Track (tracker), Task (board), Goal (goals), in the navigation, the start screen choice, page titles and the default tiles. Ids,
+  Track (tracker), Task (board), Goal (goals), Routine (routine), in the navigation, the start screen choice, page titles and the default tiles. Ids,
   routes (`#/notes`, `#/tracker`, `#/board`), code and data keep the old names.
-- Bottom navigation (replaced the sidebar, which the user didn't use): Action, Note, Track, Task, Goal, Settings
-  (icon + label, the screen in front lit in the accent with a bar on top), then a "|" separator and the buttons of the
-  screen in front only: Edit (actions editor) on home, Types in the tracker, New on the board and in goals, in a slot
+- Bottom navigation (replaced the sidebar, which the user didn't use): Action, Note, Track, Task, Goal, Routine,
+  Settings (icon + label, the screen in front lit in the accent with a bar on top), then a "|" separator and the buttons of the
+  screen in front only: Edit (actions editor) on home, Types in the tracker, New on the board, in goals and the routine, in a slot
   that is always there (empty on Notes / Settings): nothing in the bar ever moves when switching screens. Same bar on
   desktop (centered) and phones; on phones icons only, no labels (room for up to 8 screens, the user's choice).
   Settings → Navigation (this device, `device` record "nav") hides apps from the bar; Action and Settings always stay. No title bars in the apps (the lit button says where you are). Settings is a screen: start

@@ -3,7 +3,7 @@
  * reminder on home.
  *
  * a backup is one JSON file: { app: "ntab", format: 2, exportedAt, data: { notes, trackerTypes, trackerEntries, tasks,
- * actions, settings, goals } } with the records as they are in shared/db.js (format 1 was NTab 2.2: scripts/migrate-backup.mjs
+ * actions, settings, goals, routine } } with the records as they are in shared/db.js (format 1 was NTab 2.2: scripts/migrate-backup.mjs
  * converts it). importing it only adds what this browser doesn't have (by id): nothing is ever deleted or changed by
  * an import (untouched default actions give way).
  * the reminder shows on home once device "backup".remindAt has passed and there is something to lose.
@@ -28,8 +28,9 @@ const REQUIRED = {
   actions: { name: "string", kind: "string" },
   settings: { name: "string" },
   goals: { name: "string", kind: "string" },
+  routine: { name: "string", day: "number", startMin: "number", lengthMin: "number" },
 };
-const LATER = new Set(["goals"]); // stores added after format 2 began: an older backup has none
+const LATER = new Set(["goals", "routine"]); // stores added after format 2 began: an older backup has none
 
 let flushApps = async () => {};
 
@@ -100,7 +101,7 @@ async function importBackup() {
   }
   await flushApps();
   const r = await db.merge(data);
-  const LABELS = { notes: "notes", trackerTypes: "tracker types", trackerEntries: "tracker entries", tasks: "tasks", actions: "actions", settings: "settings", goals: "goals" };
+  const LABELS = { notes: "notes", trackerTypes: "tracker types", trackerEntries: "tracker entries", tasks: "tasks", actions: "actions", settings: "settings", goals: "goals", routine: "routine blocks" };
   const parts = Object.entries(LABELS).filter(([k]) => r[k].added).map(([k, label]) => `${r[k].added} ${label}`);
   const kept = Object.values(r).reduce((n, x) => n + x.kept, 0);
   msg(`${file.name}: ${parts.length ? `added ${parts.join(", ")}` : "nothing new"}${kept ? `; ${kept} already here, kept as they are` : ""}.`, "ok");
